@@ -1,0 +1,179 @@
+---
+import Phone from '../assets/icons/phone.svg';
+import Mail from '../assets/icons/mail.svg';
+import Pin from '../assets/icons/pin.svg';
+import Globe from '../assets/icons/globe.svg';
+import BracketLabel from '../components/BracketsLabel.astro';
+
+import { Image } from 'astro:assets';
+import platformaPhoto from '../assets/images/contact/platforma.jpg';
+import spolupracePhoto from '../assets/images/contact/spoluprace.jpg';
+import robotaPhoto from '../assets/images/contact/robota.jpg';
+import { nbsp } from '../utils/nbsp';
+
+const contacts = [
+    {
+    name: 'Platforma',
+    contactName: 'Mgr. Jitka Alexová',
+    contactRole: 'výkonná manažerka UPPER-Centrum kreativních průmyslů a podnikání',
+    contactPhone: '+420-606-777-236',
+    contactMail: 'alexova@utb.cz',
+    contactPin: 'Vavrečkova 7029, 760 01 Zlín',
+    contactWeb: 'fmk.utb.cz',
+    url: 'https://fmk.utb.cz/',
+    photo: platformaPhoto,
+    alt: 'Jitky Alexové',
+    },
+    {
+    name: 'Spolupráce',
+    contactName: 'Ing. Lenka Jakešová, Ph.D.',
+    contactRole: 'manažerka pro spolupráci s praxí UPPER – Centrum kreativních průmyslů a podnikání',
+    contactPhone: '+420-732-707-445',
+    contactMail: 'jakesova@utb.cz',
+    contactPin: 'Univerzitní 2431, 760 01 Zlín',
+    contactWeb: 'spoluprace.fmk.utb.cz',
+    url: 'https://spoluprace.fmk.utb.cz/',
+    photo: spolupracePhoto,
+    alt: 'Lenky Jakešové',
+    },
+    {
+    name: 'Robota',
+    contactName: 'MgA. Jitka Honsová',
+    contactRole: 'manažerka otevřené kreativní dílny ROBOTA UPPER – Centrum kreativních průmyslů a podnikání',
+    contactPhone: '+420-732-907-840',
+    contactMail: 'honsova@utb.cz',
+    contactPin: 'Vavrečkova 7029, 760 01 Zlín',
+    contactWeb: 'robota.utb.cz',
+    url: 'https://robota.utb.cz/',
+    photo: robotaPhoto,
+    alt: 'Jitky Honsové',
+    },
+];
+---
+<section class="contact-wrapper" id="contacts">
+    <h2 class="section-headline">Kontakty</h2>
+    <ul class="contact-list">
+        {contacts.map((contact) => (
+            <li class="contact">
+                <Image
+                    class="contact-photo"
+                    src={contact.photo}
+                    alt={contact.alt}
+                    widths={[280, 350, 560, 700, 1080]}
+                    sizes="(width < 768px) calc(100vw - 48px), (width < 1024px) 350px, (width < 1280px) 280px, 350px"
+                />
+                <div>
+                    <p class="contact-label">
+                        <BracketLabel>{contact.name}</BracketLabel>
+                    </p>
+                    <h3 class="contact-name">{contact.contactName}</h3>
+                    <p class="contact-role">{contact.contactRole}</p> 
+                </div>
+                <div class="contact-info">
+                    <p><Phone />{contact.contactPhone}</p>
+                    <p><Mail />{contact.contactMail}</p>
+                    <p><Pin />{contact.contactPin}</p>
+                    <a href={contact.url} target="_blank" rel="noopener noreferrer"><Globe />{contact.contactWeb}</a>
+                </div>
+            </li>
+        ))}
+    </ul>
+</section>
+
+<style>
+    .contact-wrapper {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xxxxxxxl);
+        padding: var(--space-xxxxxxxl) var(--grid-margin);
+        align-items: center;
+    }
+
+    h2 {
+        color: var(--color-red);
+        margin: 0;
+        padding: 0;
+    }
+
+    .contact-list {
+        display: flex;
+        flex-direction: row;
+        gap: var(--space-xxxxxxl);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        justify-content: center;
+        align-items: start;
+    }
+
+    .contact {
+        width: 350px;
+    }
+    .contact-photo {
+        width: 100%;
+        height: auto;
+        margin-bottom: var(--space-xl);
+        border-radius: var(--radius-s);
+    }
+    .contact-name {
+        font-size: var(--contact-name-size);
+        line-height: var(--contact-name-line);
+        font-weight: var(--font-semibold);
+        margin-bottom: var(--space-xxs);
+        margin-top: 0;
+    }
+    .contact-role {
+        margin-bottom: var(--space-xl);
+    }
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-m);
+        align-items: start;
+    }
+    p, a {
+        display: flex;
+        align-items: center;
+        gap: var(--space-m);
+        color: var(--color-darkgrey);
+        font-size: var(--contact-text-size);
+        line-height: var(--contact-text-line);
+        font-weight: var(--font-regular); 
+        margin: 0;
+        padding: 0;
+    }
+    .contact-label {
+        color: var(--color-red);
+        margin-bottom: var(--space-s);
+    }
+    p svg, a svg {
+        height: 24px;
+        width: auto;
+        color: inherit;
+    }
+
+    @media (width < 1280px) {     
+        .contact {
+            width: 280px;
+        }
+    }
+
+    @media (width < 1024px) {
+        .contact {
+            width: 350px;
+        }
+        .contact-list {
+            flex-direction: column;
+            gap: var(--space-xxxxxxl);
+        }
+    }
+
+        @media (width < 768px) {
+        .contact {
+            width: 100%;
+        }
+    }
+</style>
+
+

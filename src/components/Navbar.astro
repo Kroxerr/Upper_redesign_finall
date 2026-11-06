@@ -1,0 +1,301 @@
+---
+const menuItems = [
+    { label: 'Co děláme?', href: '#about' },
+    { label: 'Projekty a akce', href: '#events' },
+    { label: 'Kalendář akcí', href: '#calendar' },
+    { label: 'Co o nás říkají?', href: '#testimonials' },
+    { label: 'Kontakty', href: '#contacts' },
+];
+
+import FmkFullLogo from '../assets/icons/fmk-full-logo.svg';
+import FmkUrlLogo from '../assets/icons/fmk-url-logo.svg';
+import MenuIcon from '../assets/icons/hamburger-menu.svg';
+import { socialLinks } from '../data/socialLinks.js';
+---
+
+<header class="navbar">
+    <div class="navbar-inner">
+        <a
+            class="navbar-logo"
+            href="https://fmk.utb.cz/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Fakulta multimediálních komunikací Univerzity Tomáše Bati ve Zlíně"
+            data-hover="scale"
+        >
+            <span class="navbar-logo-full"><FmkFullLogo /></span>
+            <span class="navbar-logo-small"><FmkUrlLogo /></span>
+        </a>
+
+        <button
+            class="navbar-menu-button"
+            id="menu-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="menu"
+            data-hover="text scale"
+        >
+            <span class="navbar-menu-label" data-hover-label>Menu</span>
+            <MenuIcon aria-hidden="true" />
+        </button>
+    </div>
+</header>
+<nav class="menu" id="menu" aria-label="Hlavní navigace">
+    <ul class="menu-list" data-hover-group>
+        {menuItems.map((item) => (
+            <li>
+                <a class="menu-link" href={item.href} data-hover="text dim">
+                    <span data-hover-label>{item.label}</span>
+                </a>
+            </li>
+        ))}
+    </ul>
+    <ul class="menu-social">
+        {socialLinks.map((link) => (
+            <li>
+                <a
+                    class="menu-social-link"
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    data-hover="text scale"
+                >
+                    <link.Icon aria-hidden="true" />
+                </a>
+            </li>
+        ))}
+
+    </ul>
+</nav>
+
+<style>
+    .navbar {
+        color: var(--color-red);
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        /* The bar itself lets clicks through (so the UPPER logo under it works),
+           only the logo and the menu button catch them. */
+        pointer-events: none;
+    }
+    .navbar-logo,
+    .navbar-menu-button {
+        pointer-events: auto;
+    }
+    /* Hidden during the intro, scripts/hero.js slides them in */
+    :global(html[data-intro]) .navbar-logo,
+    :global(html[data-intro]) .navbar-menu-button {
+        visibility: hidden;
+    }
+    .navbar-inner {
+        max-width: var(--grid-max-width);
+        margin-inline: auto;
+        padding: var(--space-xl) var(--grid-margin);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .navbar-logo,
+    .navbar-logo-full {
+        display: flex;
+        color: inherit;
+    }
+    .navbar-logo-full svg {
+        height: 32px;
+        width: auto;
+    }
+    .navbar-logo-small svg {
+        height: 23px;
+        width: auto;
+    }
+    .navbar-logo-small {
+        display: none;
+    }
+    .navbar-menu-button {
+        color: inherit;
+        display: flex;
+        align-items: center;
+        gap: var(--space-s);
+        border: none;
+        background: none;
+        font: inherit;
+        text-transform: uppercase;
+        font-size: var(--menu-size);
+        line-height: var(--menu-line);
+        font-weight: var(--font-medium);
+        cursor: pointer;
+    }
+
+    .menu {
+        position: fixed;
+        inset: 0;
+        z-index: 900;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xxxxxxxl);
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+        background: var(--color-red);
+        visibility: hidden;
+    }
+    .menu-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xl);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        text-align: center;
+    }
+
+    .menu-link {
+        display: inline-flex;
+        color: var(--color-white);
+        text-decoration: none;
+        font-size: var(--menu-item-size);
+        line-height: var(--menu-item-line);
+        font-weight: var(--font-semibold);
+    }
+
+    .menu-social {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xxl);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .menu-social-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-white);
+        border: 1px solid;
+        border-radius: var(--radius-l);
+        padding: var(--space-m);
+    }
+
+    .menu-social-link svg {
+        height: 28px;
+        width: auto;
+    }
+
+    @media (width < 768px) {
+        .navbar-logo-full {
+            display: none;
+        }
+        .navbar-menu-label {
+            display: none;
+        }
+        .navbar-logo-small {
+            display: flex;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from 'gsap';
+    import { ScrollSmoother } from 'gsap/ScrollSmoother';
+
+    const navbar = document.querySelector('.navbar');
+    const button = document.getElementById('menu-button');
+    const menu = document.getElementById('menu');
+    const background = document.querySelectorAll('main, footer, .hero-logo');
+
+    if (navbar && button && menu) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration = reduceMotion ? 0 : 0.6;
+        const closeDuration = reduceMotion ? 0 : 0.4;
+        let isOpen = false;
+
+        gsap.set(menu, { yPercent: 100 });
+
+        const [topLine, middleLine, bottomLine] = button.querySelectorAll('path');
+
+        const iconAnimation = gsap.timeline({ paused: true })
+            .to(topLine, { attr: { d: 'M1 1H19' }, duration: 0.15, ease: 'power1.out' }, 0)
+            .to(middleLine, { opacity: 0, duration: 0.15 }, 0)
+            .to(topLine, { y: 7, rotation: 45, svgOrigin: '10 1', duration: 0.3, ease: 'power3.out' }, 0)
+            .to(bottomLine, { y: -7, rotation: -45, svgOrigin: '10 15', duration: 0.3, ease: 'power3.out' }, 0);
+
+        const openMenu = () => {
+            isOpen = true;
+            button.setAttribute('aria-expanded', 'true');
+            gsap.to(navbar, {color: 'var(--color-white)', duration, ease: 'power3.out', overwrite: true});
+            background.forEach((element) => element.setAttribute('inert', ''));
+            const smoother = ScrollSmoother.get();
+                if (smoother) {smoother.paused(true);}
+                else {document.documentElement.style.overflow = 'hidden';}
+
+            gsap.set(menu, { visibility: 'visible' });
+            gsap.to(menu, { yPercent: 0, duration, ease: 'power3.out', overwrite: true });
+
+            if (reduceMotion) {
+                iconAnimation.progress(1);
+            } else {
+                iconAnimation.play();
+            }
+        };
+
+        const closeMenu = () => {
+            isOpen = false;
+            button.setAttribute('aria-expanded', 'false');
+            gsap.to(navbar, {color: 'var(--color-red)', duration: closeDuration, ease: 'power3.in', overwrite: true});
+            background.forEach((element) => element.removeAttribute('inert'));
+            // While the hero intro plays, scrolling stays locked (scripts/hero.js unlocks it).
+            const introPlaying = document.documentElement.hasAttribute('data-intro');
+            const smoother = ScrollSmoother.get();
+                if (smoother) {if (!introPlaying) smoother.paused(false);}
+                else {document.documentElement.style.overflow = '';}
+
+            gsap.to(menu, {
+                yPercent: 100,
+                duration: closeDuration,
+                ease: 'power3.in',
+                overwrite: true,
+                onComplete: () => gsap.set(menu, { visibility: 'hidden' }),
+            });
+
+            if (reduceMotion) {
+                iconAnimation.progress(0);
+            } else {
+                iconAnimation.reverse();
+            }
+        };
+
+        button.addEventListener('click', () => (isOpen ? closeMenu() : openMenu()));
+
+        // Menu items scroll to their section. Social links just close the menu.
+        menu.querySelectorAll('.menu-link').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                const section = document.querySelector(link.getAttribute('href'));
+                closeMenu();
+                if (!section) return;
+
+                event.preventDefault();
+                const smoother = ScrollSmoother.get();
+                if (smoother) {
+                    smoother.scrollTo(section, true, 'top top');
+                } else {
+                    section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+                }
+            });
+        });
+
+        menu.querySelectorAll('.menu-social-link').forEach((link) => link.addEventListener('click', closeMenu));
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && isOpen) {
+                closeMenu();
+                button.focus();
+            }
+        });
+    }
+</script>

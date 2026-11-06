@@ -1,0 +1,122 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const settings = {
+    desktop: {
+        stagger: 200,
+        journey: 1500,
+        curve: 0.16,
+        curveRandom: 0.5,
+        edge: 0.1,
+        lead: 1200,
+        endAt: 0.5,
+    },
+    phone: {
+        stagger: 500,
+        journey: 1200,
+        curve: 0,
+        curveRandom: 0,
+        edge: 0.1,
+        lead: 600,
+        endAt: 0.5,
+    },
+    ease: 'none',
+    scrub: 0.2,
+};
+
+const random = (i) => {
+    const x = Math.sin((i + 1) * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+};
+
+const stage = document.querySelector('.gallery-stage');
+const section = stage?.closest('.gallery');
+const items = gsap.utils.toArray('.gallery-item');
+
+function createGallery(screen) {
+    const ease = gsap.parseEase(settings.ease);
+    const total = screen.stagger * (items.length - 1) + screen.journey;
+
+    const offsets = items.map((_, i) => {
+        const side = i % 2 === 0 ? 1 : -1;
+        const variation = 1 + screen.curveRandom * (random(i) * 2 - 1);
+        return side * screen.curve * variation;
+    });
+
+    let travel = 0;
+
+    const measure = () => {
+        travel = (stage.clientHeight / 2) * (1 - screen.edge);
+    };
+
+    const render = (progress) => {
+        if (!Number.isFinite(progress) || !Number.isFinite(travel)) return;
+
+        const scrolled = progress * total;
+
+        items.forEach((item, i) => {
+            const local = gsap.utils.clamp(0, 1, (scrolled - i * screen.stagger) / screen.journey);
+            const eased = ease(local);
+            const size = Math.sin(eased * Math.PI);
+
+            gsap.set(item, {
+                x: offsets[i] * window.innerWidth * size,
+                y: travel * (1 - 2 * eased),
+                scale: size,
+            });
+        });
+    };
+
+    const state = { progress: 0 };
+
+    gsap.set(items, { xPercent: -50, yPercent: -50, zIndex: (i) => i });
+    measure();
+    render(0);
+
+    const trail = () =>
+        stage.offsetHeight
+        + parseFloat(getComputedStyle(section).paddingBottom)
+        - window.innerHeight * screen.endAt;
+
+    ScrollTrigger.create({
+        trigger: stage,
+        start: 'top top',
+        end: () => `+=${Math.max(total - screen.lead - trail(), 0)}`,
+        pin: true,
+    });
+
+    gsap.to(state, {
+        progress: 1,
+        ease: 'none',
+        onUpdate: () => render(state.progress),
+        scrollTrigger: {
+            trigger: stage,
+            start: () => `top top+=${screen.lead}`,
+            end: () => `+=${total}`,
+            scrub: settings.scrub,
+            invalidateOnRefresh: true,
+            onRefresh: () => {
+                measure();
+                render(state.progress);
+            },
+        },
+    });
+}
+
+if (stage && section && items.length) {
+    gsap.matchMedia().add(
+        {
+            phone: '(width < 768px)',
+            desktop: '(width >= 768px)',
+            reduceMotion: '(prefers-reduced-motion: reduce)',
+        },
+        (context) => {
+            const { phone, reduceMotion } = context.conditions;
+            if (reduceMotion) return;
+
+            createGallery(phone ? settings.phone : settings.desktop);
+        }
+    );
+}

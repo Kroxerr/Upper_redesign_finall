@@ -1,0 +1,43 @@
+<span class="bracket-label">
+    <span class="bracket" aria-hidden="true">(</span>
+    <span class="bracket-text"><slot /></span>
+    <span class="bracket" aria-hidden="true">)</span>
+</span>
+
+<style>
+    .bracket-label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        font-size: var(--label-size);
+        line-height: var(--label-line);
+        font-weight: var(--font-semibold);
+        text-transform: uppercase;
+    }
+
+    .bracket {
+        font-size: 1.5em;
+        line-height: 1;
+        font-weight: var(--font-medium);
+    }
+</style>
+
+<script>
+    function fitBracketText() {
+        document.querySelectorAll<HTMLElement>('.bracket-text').forEach((text) => {
+            text.style.width = '';
+
+            const range = document.createRange();
+            range.selectNodeContents(text);
+
+            const lineWidths = [...range.getClientRects()].map((line) => line.width);
+            const widest = Math.max(...lineWidths);
+
+            text.style.width = Math.ceil(widest) + 'px';
+        });
+    }
+
+    fitBracketText();
+    document.fonts.ready.then(fitBracketText);
+    window.addEventListener('resize', fitBracketText);
+</script>

@@ -1,0 +1,46 @@
+---
+import ExternalLink from '../assets/icons/arrow-external-link.svg';
+---
+
+<div class="context-cursor" aria-hidden="true">
+    <span class="context-cursor-text"></span>
+    <ExternalLink class="context-cursor-icon" />
+</div>
+
+<style>
+    .context-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-xs);
+        padding: var(--space-xs) var(--space-s);
+        border-radius: var(--radius-l);
+        background: var(--color-red);
+        color: var(--color-white);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .context-cursor-text {
+        font-size: var(--context-cursor-size);
+        line-height: var(--context-cursor-line);
+        font-weight: var(--font-semibold);
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .context-cursor-icon {
+        flex-shrink: 0;
+        width: 8px;
+        height: auto;
+        margin-top: 0.3em;
+    }
+</style>
+
+<script>
+    import '../scripts/context-cursor.js';
+</script>

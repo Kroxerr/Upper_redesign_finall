@@ -1,0 +1,137 @@
+<section class="form">
+    <form class="form-inner">
+        <h2 class="section-headline">Napiště nám ;)</h2>
+        <input
+            class="form-look form-layout"
+            id="form-email"
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="Email*"
+            required
+        />
+        <textarea
+            class="form-look"
+            id="form-message"
+            name="message"
+            placeholder="Zpráva"
+            rows="5"
+        ></textarea>
+        <div class="checkbox-container">
+           <input
+                class="checkbox"
+                type="checkbox"
+                id="checkbox"
+                name="checkbox"
+                required
+            >
+            <p class="checkbox-text">Odesláním formuláře berete na vědomí, že dochází ke zpracování Vašeho e-mailu za účelem vyřízení Vašeho dotazu.</p>
+        </div>
+        <button
+            class="send-button"
+            type="button"
+            data-hover="text scale"
+        >
+            <span class="send-button-text" data-hover-label>Odeslat →</span>
+
+        </button>
+    </form>
+</section>
+
+<style>
+    .form {
+        max-width: var(--grid-max-width);
+        margin-inline: auto;
+        padding: var(--space-xxxxxxxl) var(--grid-margin) calc(var(--space-xxxxxxxl) * 2);
+        display: grid;
+        grid-template-columns: repeat(var(--grid-columns), 1fr);
+        column-gap: var(--grid-gutter);
+        row-gap: var(--space-xxxxl);
+    }
+    .form-inner {
+        grid-column: 4 / 10;
+    }
+    textarea {
+        resize: none;
+    }
+    .section-headline {
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: var(--space-xxxxxxxl);
+    }
+    .form-look {
+        width: 100%;
+        background: none;
+        padding: var(--space-xl);
+        border: 1px solid var(--color-lightgrey);
+        border-radius: var(--radius-l);
+        font-size: var(--form-text-size);
+        line-height: var(--form-text-line);
+        font-weight: var(--font-regular);
+    }
+    .form-layout {
+        margin-bottom: var(--space-l);
+    }
+    .send-button {
+        font: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: var(--space-xl) var(--space-xxl);
+        background: var(--color-red);
+        border: none;
+        border-radius: var(--radius-l);
+    }
+    .send-button-text {
+        font-size: var(--button-big-size);
+        line-height: var(--button-big-line);
+        font-weight: var(--font-medium);
+        margin: 0;
+        text-transform: uppercase;
+        color: var(--color-white);
+    }
+    .checkbox-container {
+        display: flex;
+        flex-direction: row;
+        gap: var(--space-m);
+        margin: var(--space-xxl) 0;
+    }
+    .checkbox {
+        width: 28px;
+        height: 28px;
+        background-color: none;
+        border: 1px solid var(--color-grey);
+        margin: 0;
+        margin-top: 2px;
+    }
+    .checkbox-text {
+        font-size: var(--form-terms-size);
+        line-height: var(--form-terms-line);
+        font-weight: var(--font-regular);
+        color: var(--color-grey);
+        width: 400px;
+        margin: 0;
+    }
+
+    @media (width < 1280px) {
+        .form-inner {
+            grid-column: 3 / 11;
+        }
+    }
+
+        @media (width < 1024px) {
+        .form-inner {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (width < 768px) {
+        .form-look {
+            padding: var(--space-l);
+        }
+        .send-button {
+            padding: var(--space-l) var(--space-xl);
+        }
+    }
+</style>

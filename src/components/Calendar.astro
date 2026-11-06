@@ -1,0 +1,342 @@
+---
+import ExternalLink from '../assets/icons/arrow-external-link.svg';
+---
+
+<section class="calendar" id="calendar" aria-labelledby="calendar-heading">
+    <div class="calendar-grid">
+        <div class="calendar-header">
+            <h2 class="section-headline" id="calendar-heading">Kalendář akcí</h2>
+            <p class="calendar-subheadline">
+                Sledujte aktuální program workshopů, soutěží, networkingových setkání a&nbsp;dalších aktivit centra UPPER.
+            </p>
+        </div>
+
+        <p class="calendar-status visually-hidden" role="status">Načítám akce…</p>
+
+        <div class="calendar-month-group calendar-skeleton" aria-hidden="true">
+            <span class="calendar-month skeleton skeleton-month"></span>
+            <ul class="calendar-events">
+                {[1, 2, 3].map(() => (
+                    <li class="skeleton skeleton-item"></li>
+                ))}
+            </ul>
+        </div>
+
+        <div class="calendar-empty" hidden>
+            <h3 class="calendar-empty-headline">Nejsou naplánované žádné akce <span aria-hidden="true">:(</span></h3>
+            <p class="calendar-empty-text">Ale pracujeme na tom, abyste se brzy mohli těšit na super události.</p>
+        </div>
+
+        <a
+            class="calendar-cta"
+            href="https://robota.utb.cz/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-hover="scale"
+        >
+            <span class="calendar-cta-text">Hledáš akce, workshopy a&nbsp;kurzy v&nbsp;kreativní dílně ROBOTA?</span>
+            <ExternalLink class="calendar-cta-icon" aria-hidden="true" />
+        </a>
+    </div>
+
+    <template id="calendar-month-template">
+        <div class="calendar-month-group">
+            <h3 class="calendar-month"></h3>
+            <ul class="calendar-events"></ul>
+        </div>
+    </template>
+
+    <template id="calendar-event-template">
+        <li>
+            <a class="calendar-item" target="_blank" rel="noopener noreferrer" data-hover="scale">
+                <div class="calendar-date">
+                    <span class="date-name"></span>
+                    <span class="date-number"></span>
+                </div>
+                <div class="calendar-event">
+                    <div class="calendar-event-text">
+                        <h4 class="event-name"></h4>
+                        <p class="event-location"></p>
+                    </div>
+                    <ExternalLink class="external-link" aria-hidden="true" />
+                </div>
+            </a>
+        </li>
+    </template>
+</section>
+
+<style>
+    .calendar-status {
+        margin: 0;
+    }
+
+    .calendar-empty {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+    }
+
+    .calendar-empty[hidden] {
+        display: none;
+    }
+
+    .calendar-empty > * {
+        grid-column: 7 / 12;
+    }
+
+    .calendar-empty-headline {
+        margin: 0 0 var(--space-xxs);
+        font-size: var(--calendar-empty-size);
+        line-height: var(--calendar-empty-line);
+        font-weight: var(--font-semibold);
+        color: var(--color-black);
+    }
+
+    .calendar-empty-text {
+        margin: 0;
+        font-size: var(--calendar-subheading-size);
+        line-height: var(--calendar-subheading-line);
+        font-weight: var(--font-regular);
+    }
+    .calendar-grid {
+        max-width: var(--grid-max-width);
+        margin-inline: auto;
+        padding: var(--space-xxxxxxxl) var(--grid-margin) calc(var(--space-xxxxxxxl) * 2);
+        display: grid;
+        grid-template-columns: repeat(var(--grid-columns), 1fr);
+        column-gap: var(--grid-gutter);
+        row-gap: var(--space-xxxxl);
+    }
+
+    .calendar-header {
+        grid-column: 2 / 7;
+        margin-bottom: var(--space-xxl);
+    }
+
+    .section-headline {
+        margin: 0 0 var(--space-xxs);
+    }
+
+    .calendar-subheadline {
+        margin: 0;
+        font-size: var(--calendar-subheading-size);
+        line-height: var(--calendar-subheading-line);
+        font-weight: var(--font-regular);
+    }
+
+    .calendar-month-group {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+        row-gap: var(--space-m);
+        align-items: start;
+    }
+
+    .calendar-month {
+        grid-column: 7 / 12;
+        margin: 0;
+        font-size: var(--calendar-month-size);
+        line-height: var(--calendar-month-line);
+        font-weight: var(--font-semibold);
+        color: var(--color-red);
+    }
+
+    .calendar-events {
+        grid-column: 7 / 12;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .calendar-item {
+        display: flex;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .calendar-date {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+        padding: var(--space-xxl);
+        border-radius: var(--radius-l) 0 0 var(--radius-l);
+        background: var(--color-red);
+        color: var(--color-white);
+    }
+
+    .date-name {
+        font-size: var(--calendar-day-name-size);
+        line-height: var(--calendar-day-name-line);
+        font-weight: var(--font-regular);
+    }
+
+    .date-number {
+        font-size: var(--calendar-day-number-size);
+        line-height: var(--calendar-day-number-line);
+        font-weight: var(--font-semibold);
+    }
+
+    .calendar-event {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: var(--space-xl);
+        padding: var(--space-xxl);
+        border: 1px solid var(--color-lightgrey);
+        border-left: none;
+        border-radius: 0 var(--radius-l) var(--radius-l) 0;
+    }
+
+    .event-name {
+        margin: 0 0 var(--space-s);
+        font-size: var(--calendar-event-name-size);
+        line-height: var(--calendar-event-name-line);
+        font-weight: var(--font-semibold);
+    }
+
+    .event-location {
+        margin: 0;
+        font-size: var(--calendar-event-location-size);
+        line-height: var(--calendar-event-location-line);
+        font-weight: var(--font-regular);
+    }
+
+    .external-link {
+        flex-shrink: 0;
+        height: 10px;
+        width: auto;
+        color: var(--color-lightgrey);
+    }
+
+    .calendar-cta {
+        grid-column: 7 / 12;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: var(--space-xxxl);
+        padding: var(--space-l) var(--space-xxl);
+        border-radius: var(--radius-l);
+        background: var(--color-black);
+        color: var(--color-white);
+        text-decoration: none;
+        font-size: var(--calendar-button-size);
+        line-height: var(--calendar-button-line);
+        font-weight: var(--font-medium);
+    }
+
+    .calendar-cta-icon {
+        flex-shrink: 0;
+        height: 10px;
+        width: auto;
+    }
+
+    .calendar-skeleton {
+        --skeleton-base: color-mix(in srgb, var(--color-black) 8%, transparent);
+        --skeleton-shine: color-mix(in srgb, var(--color-black) 3%, transparent);
+    }
+
+    .skeleton {
+        display: block;
+        border-radius: var(--radius-l);
+        background: linear-gradient(
+            110deg,
+            var(--skeleton-base) 40%,
+            var(--skeleton-shine) 50%,
+            var(--skeleton-base) 60%
+        ) 100% 0 / 300% 100%;
+        animation: calendar-skeleton-shine 1.6s linear infinite;
+    }
+
+    .skeleton-month {
+        width: min(12rem, 60%);
+        height: var(--calendar-month-line);
+    }
+
+    .skeleton-item {
+        height: calc(
+            var(--space-xxl) * 2
+            + var(--calendar-day-name-line)
+            + var(--space-xs)
+            + var(--calendar-day-number-line)
+        );
+    }
+
+    @keyframes calendar-skeleton-shine {
+        to {
+            background-position: 0% 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .skeleton {
+            animation: none;
+        }
+    }
+
+    @media (width < 1280px) {
+        .calendar-header {
+            grid-column: 1 / 7;
+        }
+
+        .calendar-empty > *,
+        .calendar-month,
+        .calendar-events,
+        .calendar-cta {
+            grid-column: 6 / 13;
+        }
+    }
+
+    @media (width < 1024px) {
+        .calendar-empty > *,
+        .calendar-header,
+        .calendar-month,
+        .calendar-events,
+        .calendar-cta {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (width < 768px) {
+        .calendar-cta {
+            padding: var(--space-l) var(--space-xl);
+        }
+        .calendar-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .calendar-date {
+            display: flex;
+            justify-content: space-between;
+            flex-direction: row-reverse;
+            align-items: center;
+            border-radius: var(--radius-l) var(--radius-l) 0 0;
+            padding: var(--space-xl);
+        }
+        .calendar-event {
+            border-radius: 0 0 var(--radius-l) var(--radius-l);
+            border-left: 1px solid var(--color-lightgrey);
+            border-top: none;
+            padding: var(--space-xl);
+        }
+        .skeleton-item {
+            height: calc(
+                var(--space-xl) * 4
+                + var(--calendar-day-number-line)
+                + var(--calendar-event-name-line)
+                + var(--space-s)
+                + var(--calendar-event-location-line)
+            );
+        }
+    }
+</style>
+
+<script>
+    import { renderCalendar } from '../scripts/calendar-render.js';
+
+    renderCalendar();
+</script>

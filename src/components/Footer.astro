@@ -1,0 +1,212 @@
+---
+import UpperArrow from '../assets/icons/upper-logo-icon.svg';
+import ExternalLink from '../assets/icons/arrow-external-link-big.svg';
+
+import { socialLinks } from '../data/socialLinks.js';
+---
+
+<footer class="footer">
+    <div class="footer-inner">
+        <a class="footer-logo" href="#top" aria-label="Zpět na začátek stránky" data-hover="scale">
+            <UpperArrow aria-hidden="true" />
+        </a>
+
+        <div class="footer-mission">
+            <h2 class="footer-mission-headline">Naše poslání</h2>
+            <p class="footer-mission-text">
+                Prostřednictvím síťování, akcí, aktivit a&nbsp;technologického zázemí vytváříme podpůrné prostředí pro transfer nápadů mezi akademickým světem a&nbsp;praxí v&nbsp;kulturně-kreativních odvětvích. Vyhledáváme příležitosti pro uplatnění nejrůznějších talentů a&nbsp;zvyšujeme profesní kompetence studentů a&nbsp;absolventů.
+            </p>
+        </div>
+
+        <hr class="footer-separator" />
+
+        <ul class="footer-social">
+            {socialLinks.map((link) => (
+                <li>
+                    <a
+                        class="footer-social-link"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-hover="text scale"
+                    >
+                        <span class="footer-social-label" data-hover-label>{link.label}</span>
+                        <ExternalLink class="footer-social-icon" aria-hidden="true" />
+                    </a>
+                </li>
+            ))}
+        </ul>
+
+        <div class="footer-legal-links">
+            <a class="footer-legal-link" href="#">Zásady cookies</a>
+            <a class="footer-legal-link" href="#">Prohlášení o přístupnosti</a>
+        </div>
+
+        <p class="footer-legal-text">
+            Za obsah a&nbsp;technickou správu webu odpovídá Mgr.&nbsp;Jitka Alexová
+            (<a href="mailto:upper@utb.cz">upper@utb.cz</a>)
+        </p>
+    </div>
+</footer>
+
+<style>
+    .footer {
+        background: var(--color-black);
+        color: var(--color-white);
+    }
+
+    .footer-inner {
+        max-width: var(--grid-max-width);
+        margin-inline: auto;
+        padding: var(--space-xxxxl) var(--grid-margin) var(--space-xxl); /* 48px top, 32px bottom */
+        display: grid;
+        grid-template-columns: repeat(var(--grid-columns), 1fr);
+        column-gap: var(--grid-gutter);
+        align-items: start;
+    }
+
+    /* Logo */
+    .footer-logo {
+        grid-column: 1 / 4;
+        justify-self: start;
+        display: flex;
+        color: inherit;
+    }
+    .footer-logo svg {
+        height: 56px;
+        width: auto;
+    }
+
+    /* Mission */
+    .footer-mission {
+        grid-column: 4 / -4;
+    }
+    .footer-mission-headline {
+        margin: 0 0 var(--space-m); /* 16px */
+        font-size: var(--mission-heading-size);
+        line-height: var(--mission-heading-line);
+        font-weight: var(--font-semibold);
+    }
+    .footer-mission-text {
+        margin: 0;
+        font-size: var(--mission-text-size);
+        line-height: var(--mission-text-line);
+        font-weight: var(--font-regular);
+    }
+
+    /* Separator line: runs to the last grid line */
+    .footer-separator {
+        grid-column: 4 / -1;
+        width: 100%;
+        height: 1px;
+        margin: var(--space-xxxxxl) 0 0; /* 56px above */
+        border: none;
+        background-color: var(--color-lightestgrey);
+    }
+
+    /* Social links */
+    .footer-social {
+        grid-column: 4 / -4;
+        margin: var(--space-xxxxxl) 0 0; /* 56px above */
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-l); /* 20px */
+    }
+    .footer-social-link {
+        display: flex;
+        align-items: start;
+        gap: var(--space-l); /* 20px */
+        padding: var(--space-xl) var(--space-xxl); /* 24px 32px */
+        border: 1px solid var(--color-white);
+        border-radius: var(--radius-l);
+        color: inherit;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+    .footer-social-label {
+        margin-top: calc(var(--space-xm) * -1);
+        margin-bottom: calc(var(--space-xxs) * -1);
+        font-size: var(--button-big-size);
+        line-height: var(--button-big-line);
+        font-weight: var(--font-medium);
+    }
+    .footer-social-icon {
+        height: 20px;
+        width: auto;
+    }
+
+    .footer-legal-links,
+    .footer-legal-text {
+        margin: var(--space-xxxxxxxl) 0 0;
+        font-size: var(--button-footer-size);
+        line-height: var(--button-footer-line);
+        font-weight: var(--font-medium);
+    }
+    .footer-legal-links {
+        grid-column: 4 / 8;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-s) var(--space-xxxxxxl);
+    }
+    .footer-legal-text {
+        grid-column: 8 / -1;
+        text-align: right;
+    }
+    .footer-legal-link,
+    .footer-legal-text a {
+        color: inherit;
+        text-decoration: underline;
+    }
+
+    @media (width < 1280px) {
+        .footer-mission,
+        .footer-social {
+            grid-column: 4 / -3;
+        }
+    }
+
+    @media (width < 1024px) {
+        .footer-mission,
+        .footer-social {
+            grid-column: 1 / -2;
+        }
+        .footer-mission {
+            margin-top: var(--space-xxxxxl);
+        }
+        .footer-separator {
+            grid-column: 1 / -1;
+        }
+        .footer-legal-links {
+            grid-column: 1 / 5;
+        }
+        .footer-legal-text {
+            grid-column: 5 / -1;
+        }
+    }
+
+    
+    @media (width < 768px) {
+        .footer-legal-links,
+        .footer-legal-text {
+            grid-column: 1 / -1;
+            text-align: left;
+        }
+        .footer-social-link {
+            padding: var(--space-l) var(--space-xl);
+        }
+        .footer-legal-text {
+            margin-top: var(--space-xxl);
+        }
+        .footer-social-label {
+            margin-top: -0.18em;
+            margin-bottom: -0.07em;
+        }
+        .footer-social-icon {
+        height: 16px;
+        width: auto;
+    }
+    }
+</style>

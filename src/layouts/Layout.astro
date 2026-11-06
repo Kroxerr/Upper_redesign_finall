@@ -1,0 +1,43 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import ContextCursor from '../components/ContextCursor.astro';
+
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<html lang="cs">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="preconnect" href="https://docs.google.com" />
+		<title>{title}</title>
+		<!-- Marks the intro as playing right away, before anything is drawn,
+		     so the navbar items can stay hidden until scripts/hero.js slides them in. -->
+		<script is:inline>
+			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				document.documentElement.dataset.intro = 'playing';
+			}
+		</script>
+	</head>
+	<body>
+		<Navbar />
+		<div id="smooth-wrapper">
+			<div id="smooth-content">
+				<main>
+					<slot />
+				</main>
+				<Footer />
+			</div>
+		</div>
+		<ContextCursor />
+		<script>
+			import '../scripts/smooth-scroll.js';
+			import '../scripts/hover.js';
+		</script>
+	</body>
+</html>

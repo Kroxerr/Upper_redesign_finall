@@ -1,0 +1,227 @@
+---
+import { testimonials } from '../data/testimonials.js';
+import BracketsLabel from "./BracketsLabel.astro";
+import { nbsp } from '../utils/nbsp';
+---
+
+<section class="testimonials" id="testimonials" aria-labelledby="testimonials-heading">
+    <div class="testimonials-header">
+        <h2 class="section-headline" id="testimonials-heading">Co o nás říkají?</h2>
+        <div class="testimonials-buttons">
+            <button
+                class="testimonials-button"
+                type="button"
+                data-hover="scale"
+                data-testimonials-previous
+                aria-label="Předchozí reference"
+                aria-controls="testimonials-track"
+            >
+                <span aria-hidden="true">←</span>
+            </button>
+            <button
+                class="testimonials-button"
+                type="button"
+                data-hover="scale"
+                data-testimonials-next
+                aria-label="Další reference"
+                aria-controls="testimonials-track"
+            >
+                <span aria-hidden="true">→</span>
+            </button>
+        </div>
+    </div>
+
+    <ul
+        class="testimonials-track"
+        id="testimonials-track"
+        tabindex="0"
+        aria-labelledby="testimonials-heading"
+    >
+        {testimonials.map((testimonial) => (
+            <li class="testimonial-item">
+                <p class="testimonial-category"><BracketsLabel>{nbsp(testimonial.category)}</BracketsLabel></p>
+                <h3 class="testimonial-name">{testimonial.name}</h3>
+                <p class="testimonial-review">{nbsp(testimonial.review)}</p>
+            </li>
+        ))}
+    </ul>
+</section>
+
+<style>
+    .testimonials {
+        background: var(--color-black);
+        color: var(--color-white);
+        padding-block: var(--space-xxxxxxxl);
+    }
+
+    .testimonials-header {
+        max-width: var(--grid-max-width);
+        margin: 0 auto var(--space-xxxxxxxl);
+        padding-inline: var(--grid-margin);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    h2 {
+        color: var(--color-white);
+        margin: 0;
+    }
+
+    .testimonials-buttons {
+        display: flex;
+        gap: var(--space-m);
+    }
+
+    .testimonials-button {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid;
+        border-radius: var(--radius-l);
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-size: 32px;
+        line-height: 32px;
+        font-weight: var(--font-semibold);
+        cursor: pointer;
+    }
+
+    .testimonials-track {
+        --track-inset: max(var(--grid-margin), (100% - var(--grid-max-width)) / 2 + var(--grid-margin));
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0 var(--track-inset);
+        list-style: none;
+        overflow-x: auto;
+        scrollbar-width: none;
+        cursor: grab;
+    }
+
+    .testimonials-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .testimonials-track.is-dragging {
+        cursor: grabbing;
+        user-select: none;
+    }
+
+    .testimonial-item {
+        flex: 0 0 min(32.5rem, 85vw);
+        padding: var(--space-xxl);
+        border: 1px solid var(--color-white-lightgrey);
+        border-radius: var(--radius-xl);
+    }
+    .testimonial-category {
+        white-space: pre-line;
+        margin-top: 0;
+    }
+    .testimonial-name {
+        font-size: var(--testimonial-name-size);
+        line-height: var(--testimonial-name-line);
+        font-weight: var(--font-semibold);
+        margin: 0 0 var(--space-xxxl);
+    }
+    .testimonial-review {
+        font-size: var(--testimonial-text-size);
+        line-height: var(--testimonial-text-line);
+        font-weight: var(--font-regular);
+        margin: 0;
+        color: var(--color-white-grey);
+        white-space: pre-line;
+    }
+
+    @media (width < 768px) {
+        .testimonials-button {
+        width: 56px;
+        height: 56px;
+        font-size: 24px;
+        line-height: 24px;
+        }
+        .testimonial-item {
+            padding: var(--space-xl);
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from 'gsap';
+    import { InertiaPlugin } from 'gsap/InertiaPlugin';
+
+    gsap.registerPlugin(InertiaPlugin);
+
+    const track = document.querySelector<HTMLElement>('.testimonials-track');
+    const previous = document.querySelector<HTMLButtonElement>('[data-testimonials-previous]');
+    const next = document.querySelector<HTMLButtonElement>('[data-testimonials-next]');
+
+    if (track && previous && next) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const behavior = reduceMotion ? 'auto' : 'smooth';
+
+        InertiaPlugin.track(track, 'scrollLeft');
+
+        const stopGlide = () => gsap.killTweensOf(track);
+
+        const step = () => {
+            const card = track.querySelector('li');
+            const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+            return card ? card.offsetWidth + gap : track.clientWidth;
+        };
+
+        previous.addEventListener('click', () => {
+            stopGlide();
+            track.scrollBy({ left: -step(), behavior });
+        });
+
+        next.addEventListener('click', () => {
+            stopGlide();
+            track.scrollBy({ left: step(), behavior });
+        });
+
+        track.addEventListener('wheel', stopGlide, { passive: true });
+
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartScroll = 0;
+
+        track.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'mouse' || event.button !== 0) return;
+            event.preventDefault();
+            stopGlide();
+            isDragging = true;
+            dragStartX = event.clientX;
+            dragStartScroll = track.scrollLeft;
+            track.setPointerCapture(event.pointerId);
+            track.classList.add('is-dragging');
+        });
+
+        track.addEventListener('pointermove', (event) => {
+            if (!isDragging) return;
+            track.scrollLeft = dragStartScroll - (event.clientX - dragStartX);
+        });
+
+        const endDrag = () => {
+            if (!isDragging) return;
+            isDragging = false;
+            track.classList.remove('is-dragging');
+
+            if (reduceMotion) return;
+
+            gsap.to(track, {
+                inertia: {
+                    scrollLeft: { velocity: 'auto', min: 0, max: track.scrollWidth - track.clientWidth },
+                    duration: { min: 0.3, max: 1.5 },
+                },
+            });
+        };
+
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
+    }
+</script>

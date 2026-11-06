@@ -1,0 +1,279 @@
+---
+import ExternalLink from '../assets/icons/arrow-external-link.svg';
+import { nbsp } from '../utils/nbsp';
+---
+
+<section class="about" id="about">
+    <div class="about-stack">
+        <!-- Starts big in the middle of the screen, then shrinks and moves
+             up above the cards as you scroll (scripts/about.js). -->
+        <h2 class="about-heading">{nbsp('Kdo jsme a co děláme')}</h2>
+
+        <div class="about-row">
+            <div class="card card--1">
+                <div class="card-content">
+                    <div class="card-title">Platforma</div>
+                    <h3 class="card-headline">{nbsp('Podporujeme studenty a absolventy v profesním růstu a realizaci vlastních nápadů.')}</h3>
+                    <div class="card-footer">
+                        <p class="card-text">{nbsp('Prostřednictvím vzdělávacích aktivit, odborných setkání a praktických zkušeností podporujeme jejich cestu od nápadu k vlastnímu projektu, profesnímu uplatnění nebo podnikání.')}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card--2" data-cursor="spoluprace.fmk.utb.cz">
+                <div class="card-content">
+                    <div class="card-title">Spolupráce</div>
+                    <h3 class="card-headline">{nbsp('Nabízíme spolupráci firmám, organizacím a institucím napříč kreativními obory.')}</h3>
+                    <div class="card-footer">
+                        <a class="card-button" href="https://spoluprace.fmk.utb.cz/" target="_blank" rel="noopener noreferrer">
+                            <span>Přejít na web<span class="visually-hidden"> – Spolupráce</span></span>
+                            <ExternalLink aria-hidden="true" />
+                        </a>
+                        <p class="card-text">{nbsp('Propojujeme studenty s reálnými zadáními z praxe a tím vytváříme prostor pro nová partnerství, zkušenosti a profesní příležitosti.')}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card--3" data-cursor="robota.utb.cz">
+                <div class="card-content">
+                    <div class="card-title">Robota</div>
+                    <h3 class="card-headline">{nbsp('Otevřená dílna ROBOTA poskytuje technologie a odbornou podporu pro tvorbu a realizaci projektů.')}</h3>
+                    <div class="card-footer">
+                        <a class="card-button" href="https://robota.utb.cz/" target="_blank" rel="noopener noreferrer">
+                            <span>Přejít na web<span class="visually-hidden"> – Robota</span></span>
+                            <ExternalLink aria-hidden="true" />
+                        </a>
+                        <p class="card-text">{nbsp('Prostor pro tvoření a vzdělávací aktivity umožňuje studentům, firmám, školám i široké veřejnosti proměňovat nápady v prototypy, produkty, umělecká díla a inovativní řešení.')}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .about {
+        --nav-height: 5rem; /* 80px */
+        /* Space above and below the cards: navbar + 40px */
+        --about-padding-y: calc(var(--nav-height) + var(--space-xxxl));
+        /* Room for the small heading above the cards: its line + 32px */
+        --about-heading-space: calc(var(--about-heading-line) + var(--space-xxl));
+
+        position: relative;
+        height: 460vh; /* the scroll distance the heading and 3 cards animate over */
+    }
+
+    /* Pinned by scripts/about.js */
+    .about-stack {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 100vh;
+        padding-top: calc(var(--about-padding-y) + var(--about-heading-space));
+        padding-bottom: var(--about-padding-y);
+    }
+    .about-heading {
+        position: absolute;
+        top: var(--about-padding-y);
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+        white-space: nowrap;
+        font-size: var(--about-heading-size);
+        line-height: var(--about-heading-line);
+        font-weight: var(--font-semibold);
+        letter-spacing: -0.03em;
+        color: var(--color-red);
+    }
+    .about-row {
+        grid-area: 1 / 1;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Cards. Everything inside scales with the card:
+       --card-unit = 1/680 of its width, text sizes come from tokens.css. */
+    .card {
+        position: relative;
+        width: min(
+            37.5rem,
+            calc((100vw - 2 * var(--grid-margin) + 16rem) / 3),
+            calc((100vh - 2 * var(--about-padding-y) - var(--about-heading-space)) * 680 / 760)
+        );
+        aspect-ratio: 680 / 760;
+        flex-shrink: 0;
+        border-radius: var(--radius-m);
+        overflow: hidden;
+        container-type: inline-size;
+        --card-unit: calc(100cqw / 680);
+    }
+    .card--2,
+    .card--3 {
+        margin-left: -128px; /* the cards overlap */
+    }
+    .card--1 {
+        --card-color: var(--color-white);
+        --card-text-color: #FBD4D7;
+        --card-hover-text: var(--color-red);
+        background-color: var(--color-red);
+        z-index: 1;
+    }
+    .card--2 {
+        --card-color: var(--color-white);
+        --card-text-color: rgb(255 255 255 / 0.7);
+        --card-hover-text: var(--color-black);
+        background-color: var(--color-black);
+        z-index: 2;
+    }
+    .card--3 {
+        --card-color: var(--color-black);
+        --card-text-color: var(--color-darkgrey);
+        --card-hover-text: var(--color-white);
+        background-color: var(--color-white);
+        z-index: 3;
+    }
+
+    .card-content {
+        height: 100%;
+        padding: calc(40 * var(--card-unit));
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        color: var(--card-color);
+    }
+    .card-title {
+        margin: 0;
+        text-transform: uppercase;
+        font-size: var(--card-heading-size);
+        line-height: var(--card-heading-line);
+        font-weight: var(--font-semibold);
+        letter-spacing: -0.03em;
+    }
+    .card-headline {
+        margin: calc(48 * var(--card-unit)) 0 0;
+        font-size: var(--card-subheading-size);
+        line-height: var(--card-subheading-line);
+        font-weight: var(--font-semibold);
+        letter-spacing: -0.01em;
+    }
+    .card-footer {
+        margin-top: auto;
+        width: 100%;
+        display: flex;
+        align-items: flex-end;
+        gap: var(--space-xl);
+    }
+    .card-text {
+        margin: 0 0 0 auto;
+        width: calc(300 * var(--card-unit));
+        font-size: var(--card-text-size);
+        line-height: var(--card-text-line);
+        font-weight: var(--font-regular);
+        letter-spacing: -0.01em;
+        color: var(--card-text-color);
+    }
+
+    /* Button. Its ::after covers the whole card, so the whole card is clickable. */
+    .card-button {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: calc(6 * var(--card-unit));
+        flex-shrink: 0;
+        padding: calc(8 * var(--card-unit)) calc(12 * var(--card-unit));
+        border: 2px solid var(--card-color);
+        border-radius: var(--radius-m);
+        font-size: var(--card-button-size);
+        line-height: var(--card-button-line);
+        font-weight: var(--font-semibold);
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--card-color);
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .card-button::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+    .card-button:hover,
+    .card-button:focus-visible {
+        background-color: var(--card-color);
+        color: var(--card-hover-text);
+    }
+    .card-button svg {
+        width: calc(8 * var(--card-unit));
+        height: auto;
+        flex-shrink: 0;
+    }
+
+    /* Phone: no pin, no overlap, cards simply stacked */
+    @media (width < 768px) {
+        .about {
+            height: auto;
+        }
+        .about-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            height: auto;
+            padding: var(--about-padding-y) var(--grid-margin);
+        }
+        .about-heading {
+            position: static;
+            transform: none;
+            margin: 0 0 var(--space-xxxxl);
+            white-space: normal;
+            font-size: var(--section-size);
+            line-height: var(--section-line);
+        }
+        .about-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: var(--space-m);
+        }
+        .card {
+            width: 100%;
+            aspect-ratio: unset;
+        }
+        .card--2,
+        .card--3 {
+            margin-left: 0;
+        }
+        .card-content {
+            padding: 1.75rem 1.75rem var(--space-xxl);
+        }
+        .card-headline {
+            margin-top: var(--space-xm);
+        }
+        .card-footer {
+            flex-direction: column-reverse;
+            align-items: flex-start;
+            margin-top: var(--space-xxxl);
+        }
+        .card-text {
+            margin: 0;
+            width: 100%;
+        }
+        .card-button {
+            gap: 0.375rem;
+            padding: var(--space-xs) var(--space-s);
+        }
+        .card-button svg {
+            width: 8px;
+        }
+    }
+
+    /* Reduced motion (desktop): no pinned animation, so no extra scroll height */
+    @media (prefers-reduced-motion: reduce) and (width >= 768px) {
+        .about {
+            height: auto;
+        }
+    }
+</style>
+
+<script>
+    import '../scripts/about.js';
+</script>

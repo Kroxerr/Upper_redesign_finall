@@ -1,0 +1,66 @@
+---
+import { Picture } from 'astro:assets';
+
+const photos = Object.entries(
+    import.meta.glob<{ default: ImageMetadata }>('../assets/images/gallery/*.{jpg,jpeg,png}', { eager: true })
+)
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([, file]) => file.default);
+---
+
+<section class="gallery" aria-hidden="true">
+    <div class="gallery-stage">
+        {photos.map((photo) =>(
+            <div class="gallery-item">
+                <Picture
+                    class="gallery-image"
+                    src={photo}
+                    alt=""
+                    style={`--ratio: ${photo.width / photo.height}`}
+                    formats={['avif', 'webp']}
+                    widths={[480, 800, 1200, 1600]}
+                    sizes="(width < 768px) 90vw, 35vw"
+                    loading="eager"
+                    fetchpriority="low"
+                />
+            </div>
+        ))}
+    </div>
+</section>
+
+<style>
+    .gallery {
+        --gallery-image-width: 35vw;
+        --gallery-image-height: 70svh;
+        background: var(--color-black);
+        padding-block: var(--space-xxxxxxxl);
+    }
+    .gallery-stage {
+        position: relative;
+        height: 100svh;
+        overflow: hidden;
+    }
+    .gallery-item {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+    }
+    .gallery-image {
+        display: block;
+        width: min(var(--gallery-image-width), var(--gallery-image-height) * var(--ratio));
+        height: auto;
+        max-width: var(--gallery-image-width);
+        max-height: var(--gallery-image-height);
+        border-radius: var(--radius-s);
+    }
+
+    @media (width < 768px) {
+        .gallery {
+            --gallery-image-width: 90vw
+        }
+    }
+</style>
+
+<script>
+    import '../scripts/gallery.js';
+</script>
