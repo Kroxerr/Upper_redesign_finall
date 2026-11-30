@@ -16,14 +16,15 @@ const settings = {
         lead: 1200,       // the photos start moving this long BEFORE the gallery pins, so it's not empty when it arrives
         endAt: 0.5,       // where on screen the gallery unpins (0.5 = halfway)
     },
-    // Tablet and phone: straight up the middle, one by one
+    // Tablet and phone: straight up the middle, one by one.
+    // About half the scroll of before (5450px instead of 10700px), photos a bit closer together.
     phone: {
-        stagger: 500,
-        journey: 1200,
+        stagger: 250,
+        journey: 700,
         curve: 0,
         curveRandom: 0,
         edge: 0.1,
-        lead: 600,
+        lead: 350,
         endAt: 0.5,
     },
     ease: 'none',
