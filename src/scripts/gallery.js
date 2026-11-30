@@ -3,16 +3,20 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// How it works: each photo travels from the bottom of the screen to the top while you scroll.
+// It's small at the bottom, full size in the middle, small again at the top (a sine curve).
+// Distances are in px of scrolling.
 const settings = {
     desktop: {
-        stagger: 200,
-        journey: 1500,
-        curve: 0.16,
-        curveRandom: 0.5,
-        edge: 0.1,
-        lead: 1200,
-        endAt: 0.5,
+        stagger: 200,     // scroll between two photos starting. Smaller = more photos on screen at once
+        journey: 1500,    // scroll for one photo to go from bottom to top. Bigger = slower photos
+        curve: 0.16,      // how far a photo swings sideways in the middle (0.16 = 16% of screen width). 0 = straight up
+        curveRandom: 0.5, // how different the swings are from photo to photo (0 = all the same)
+        edge: 0.1,        // how far from the screen edge the photos start and end (0.1 = 10% of half the screen)
+        lead: 1200,       // the photos start moving this long BEFORE the gallery pins, so it's not empty when it arrives
+        endAt: 0.5,       // where on screen the gallery unpins (0.5 = halfway)
     },
+    // Tablet and phone: straight up the middle, one by one
     phone: {
         stagger: 500,
         journey: 1200,
@@ -108,8 +112,8 @@ function createGallery(screen) {
 if (stage && section && items.length) {
     gsap.matchMedia().add(
         {
-            phone: '(width < 768px)',
-            desktop: '(width >= 768px)',
+            phone: '(width < 1024px)', // tablet and phone
+            desktop: '(width >= 1024px)',
             reduceMotion: '(prefers-reduced-motion: reduce)',
         },
         (context) => {

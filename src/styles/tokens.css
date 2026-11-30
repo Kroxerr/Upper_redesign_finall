@@ -81,6 +81,9 @@
     --grid-max-width: 1920px;
     --grid-margin: 3rem; /* 48px */
 
+    /* Navbar UPPER logo height. Also used by the page transition and read by scripts/hero.js */
+    --navbar-logo-height: 40px;
+
     /* Layer 2: Section styles, so I get the names */
     /* General */
     --section-size: var(--text-h1-size);
@@ -102,22 +105,26 @@
     /* Hero */
     --title-size: var(--text-h1-size);
     --title-line: var(--text-h1-line);
+    --intro-size: var(--text-h2-size); /* "Jsme (UPPER)" on the red intro cover */
+    --intro-line: var(--text-h2-line);
     /* About: heading above the cards, once it has moved up */
     --about-heading-size: var(--text-h5-size);
     --about-heading-line: var(--text-h5-line);
-    /* Cards: these scale with the card itself. 100cqw = the card's width,
-       and the numbers are the px sizes on a 680px wide card (the Figma size).
+    /* Cards (animated, desktop): these scale with the card itself.
+       100cqw = the card's width, and the numbers are the px sizes on a 680px wide card (the Figma size).
+       max(A, B) = whichever is bigger, so the first value is the smallest the text can get.
        Only works inside an element with container-type (the .card). */
-    --card-heading-size: calc(100cqw * 96 / 680);
-    --card-heading-line: calc(100cqw * 96 / 680);
-    --card-subheading-size: calc(100cqw * 40 / 680);
-    --card-subheading-line: calc(100cqw * 48 / 680);
-    --card-text-size: calc(100cqw * 24 / 680);
-    --card-text-line: calc(100cqw * 32 / 680);
-    --card-button-size: calc(100cqw * 16 / 680);
-    --card-button-line: calc(100cqw * 16 / 680);
+    --card-heading-size: max(3rem, calc(100cqw * 96 / 680));    /* min 48px */
+    --card-heading-line: max(3.5rem, calc(100cqw * 96 / 680));  /* min 56px */
+    --card-subheading-size: max(2rem, calc(100cqw * 40 / 680)); /* min 32px */
+    --card-subheading-line: max(2.5rem, calc(100cqw * 48 / 680)); /* min 40px */
+    --card-text-size: max(1rem, calc(100cqw * 24 / 680));       /* min 16px */
+    --card-text-line: max(1.5rem, calc(100cqw * 32 / 680));     /* min 24px */
+    /* Card button: same size as the buttons in Events */
+    --card-button-size: var(--button-small-external-size);
+    --card-button-line: var(--button-small-external-line);
     /* Events */
-    --event-column-gap: 1rem; /* 12px */
+    --event-column-gap: 0.75rem; /* 12px */
     --event-heading-size: var(--text-h5-size);
     --event-heading-line: var(--text-h5-line);
     --event-text-size: var(--text-p3-size);
@@ -154,6 +161,8 @@
     --form-text-line: var(--text-p1-line);
     --form-terms-size: var(--text-p3-size);
     --form-terms-line: var(--text-p3-line);
+    --form-error-size: var(--text-p1-size); /* 20px, the same on every screen size */
+    --form-error-line: var(--text-p1-line); /* 24px */
     /* Footer */
     --mission-heading-size: var(--text-h5-size);
     --mission-heading-line: var(--text-h5-line);
@@ -161,6 +170,19 @@
     --mission-text-line: var(--text-p1-line);
     --button-footer-size: var(--text-button-underline-size);
     --button-footer-line: var(--text-button-underline-line);
+    /* Legal pages (cookies, accessibility) */
+    --legal-back-size: var(--text-button-tiny-size);
+    --legal-back-line: var(--text-button-tiny-line);
+    --legal-date-size: var(--text-p3-size);
+    --legal-date-line: var(--text-p3-line);
+    --legal-heading-size: var(--text-h5-size);
+    --legal-heading-line: var(--text-h5-line);
+    --legal-subheading-size: var(--text-h6-size);
+    --legal-subheading-line: var(--text-h6-line);
+    --legal-text-size: var(--text-p1-size);
+    --legal-text-line: var(--text-p1-line);
+    --legal-label-size: var(--text-label-size);
+    --legal-label-line: var(--text-p1-line);
 }
 
 @media (width < 1280px) {
@@ -184,6 +206,14 @@
     --section-subheading-line: var(--text-p1-line);
     --menu-item-size: var(--text-h2-size);
     --menu-item-line: var(--text-h2-line);
+    /* Cards: static (not animated) on tablet and phone, fixed sizes (the cards are full width there) */
+    --card-heading-size: 3.5rem; /* 56px */
+    --card-heading-line: 3.5rem; /* 56px */
+    --card-subheading-size: 1.75rem; /* 28px */
+    --card-subheading-line: 2.125rem; /* 34px */
+    --card-text-size: var(--text-p3-size);
+    --card-text-line: 1.5rem; /* 24px */
+    /* (the card button keeps the Events button size from above) */
     /* Grid */
     --grid-columns: 8;
     --grid-gutter: 1rem; /* 16px */
@@ -193,6 +223,7 @@
 
 @media (width < 768px) {
     :root { /* Phone */
+    --navbar-logo-height: 28px;
     /* General */
     --section-size: var(--text-h3-size);
     --section-line: var(--text-h3-line);
@@ -205,15 +236,8 @@
     /* Hero */
     --title-size: var(--text-h5-size);
     --title-line: var(--text-h5-line);
-    /* Cards: fixed sizes on phone (the cards are full width there) */
-    --card-heading-size: 3.5rem; /* 56px */
-    --card-heading-line: 3.5rem; /* 56px */
-    --card-subheading-size: 1.75rem; /* 28px */
-    --card-subheading-line: 2.125rem; /* 34px */
-    --card-text-size: var(--text-p3-size);
-    --card-text-line: 1.5rem; /* 24px */
-    --card-button-size: var(--text-button-tiny-size);
-    --card-button-line: var(--text-button-tiny-line);
+    --intro-size: var(--text-h4-size);
+    --intro-line: var(--text-h4-line);
     /* Events */
     --event-heading-size: var(--text-h6-size);
     --event-heading-line: var(--text-h6-line);
@@ -252,5 +276,13 @@
     /* Footer */
     --mission-text-size: var(--text-p2-size);
     --mission-text-line: var(--text-p2-line);
+    /* Legal pages */
+    --legal-heading-size: var(--text-h6-size);
+    --legal-heading-line: var(--text-h6-line);
+    --legal-subheading-size: var(--text-p1-size);
+    --legal-subheading-line: var(--text-p1-line);
+    --legal-text-size: var(--text-p2-size);
+    --legal-text-line: var(--text-p2-line);
+    --legal-label-line: var(--text-p2-line);
     }
 }

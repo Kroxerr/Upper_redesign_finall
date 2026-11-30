@@ -30,12 +30,12 @@ function headingStartScale() {
 
 if (cards.length && stack && heading && !reduceMotion) {
     // matchMedia runs the right version for the screen size, and cleans up
-    // the other one by itself when the window crosses 768px.
+    // the other one by itself when the window crosses 1024px.
     gsap.matchMedia().add(
-        { isPhone: '(max-width: 767px)', isDesktop: '(min-width: 768px)' },
+        { isStatic: '(max-width: 1023px)', isDesktop: '(min-width: 1024px)' }, // static = tablet and phone
         (context) => {
-            // Phone: every card fades up when it scrolls into view.
-            if (context.conditions.isPhone) {
+            // Tablet and phone: every card fades up when it scrolls into view.
+            if (context.conditions.isStatic) {
                 cards.forEach((card) => {
                     gsap.from(card, {
                         y: 60,

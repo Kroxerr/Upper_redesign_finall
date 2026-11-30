@@ -4,8 +4,10 @@ import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import ContextCursor from '../components/ContextCursor.astro';
+import PageTransition from '../components/PageTransition.astro';
 
-const { title } = Astro.props;
+// isHome = this is the main page (with the hero intro).
+const { title, isHome = false } = Astro.props;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 
@@ -16,16 +18,37 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 		<meta name="viewport" content="width=device-width" />
 		<link rel="preconnect" href="https://docs.google.com" />
 		<title>{title}</title>
-		<!-- Marks the intro as playing right away, before anything is drawn,
-		     so the navbar items can stay hidden until scripts/hero.js slides them in. -->
-		<script is:inline>
-			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				document.documentElement.dataset.intro = 'playing';
+		<!-- Runs right away, before anything is drawn:
+		     1. Opened through the page transition -> start with the red cover in place.
+		     2. Home page -> decide if the intro plays. It plays only on the first visit in this tab:
+		        not on refresh, not when coming back from another page, not for /#section links.
+		        Marking it early lets the navbar items stay hidden until scripts/hero.js slides them in. -->
+		<script is:inline define:vars={{ isHome }}>
+			try {
+				var root = document.documentElement;
+				var store = window.sessionStorage;
+				var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+				var viaTransition = store.getItem('upper-transition') === '1' && !reduceMotion;
+				store.removeItem('upper-transition');
+				if (viaTransition) root.dataset.transition = 'arriving';
+
+				if (isHome) {
+					var navigation = performance.getEntriesByType('navigation')[0];
+					var isReload = navigation && navigation.type === 'reload';
+					var introSeen = store.getItem('upper-intro-seen') === '1';
+					if (!isReload && !introSeen && !viaTransition && !location.hash && !reduceMotion) {
+						root.dataset.intro = 'playing';
+						store.setItem('upper-intro-seen', '1');
+					}
+				}
+			} catch (error) {
+				// sessionStorage blocked (strict privacy settings): no intro, no transition cover.
 			}
 		</script>
 	</head>
 	<body>
-		<Navbar />
+		<Navbar showHomeLogo={!isHome} />
 		<div id="smooth-wrapper">
 			<div id="smooth-content">
 				<main>
@@ -35,6 +58,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 			</div>
 		</div>
 		<ContextCursor />
+		<PageTransition />
 		<script>
 			import '../scripts/smooth-scroll.js';
 			import '../scripts/hover.js';

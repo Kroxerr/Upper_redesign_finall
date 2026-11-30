@@ -1,36 +1,127 @@
+<!-- The YouTube player (and its cookies) loads only after a click. -->
 <section class="video" aria-label="Video">
-    <div class="video-frame">
-        <iframe
-            src="https://www.youtube.com/embed/CD2AAoQaBrA?si=lbyk2K3nGQ0n8Ezp"
-            title="Video: Představení centra UPPER"
-            loading="lazy"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-        </iframe>
+    <div class="video-frame" data-video-id="0s7cj3Hvr7A" data-hover-trigger>
+        <img class="video-poster" src="/video-poster.jpg" alt="" loading="lazy" onerror="this.remove()" />
+        <button class="video-play" type="button" data-hover="scale" aria-label="Přehrát video: Představení centra UPPER">
+            <svg class="video-play-icon" viewBox="0 0 22 24" aria-hidden="true">
+                <path d="M3 3 V21 L19 12 Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            </svg>
+        </button>
     </div>
+    <p class="video-note">Po spuštění se video načte z&nbsp;YouTube, který může ukládat cookies.</p>
 </section>
+
+<script>
+    const frame = document.querySelector<HTMLElement>('.video-frame');
+
+    frame?.addEventListener('click', () => {
+        if (frame.querySelector('iframe')) return;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${frame.dataset.videoId}?autoplay=1`;
+        iframe.title = 'Video: Představení centra UPPER';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allowFullscreen = true;
+
+        frame.replaceChildren(iframe);
+    });
+</script>
 
 <style>
     .video {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
+        gap: var(--space-s);
         margin: var(--space-xxxxxxxl) var(--grid-margin) calc(var(--space-xxxxxxxl) * 2);
     }
+
     .video-frame {
+        position: relative;
+        display: grid;
+        place-items: center;
         width: 100%;
         max-width: 600px;
         aspect-ratio: 16 / 9;
         border-radius: var(--radius-m);
         overflow: hidden;
         isolation: isolate;
+        background: var(--color-black);
+        cursor: pointer;
     }
-    .video-frame iframe {
-        display: block;
+
+    .video-poster,
+    .video-frame :global(iframe) {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         border: 0;
+        object-fit: cover;
+    }
+
+    .video-play {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 88px;
+        height: 56px;
+        padding: 0 0 0 4px;
+        border: 0;
+        border-radius: var(--radius-l);
+        overflow: hidden;
+        isolation: isolate;
+        background: var(--color-red);
+        color: var(--color-white);
+        cursor: pointer;
+        transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .video-play-icon {
+        width: 20px;
+        height: 22px;
+    }
+
+    /* Black fill that grows from the bottom on hover */
+    .video-play::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--color-white);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .video-frame:hover .video-play,
+    .video-play:focus-visible {
+        color: var(--color-black);
+    }
+
+    .video-frame:hover .video-play::before,
+    .video-play:focus-visible::before {
+        transform: scaleY(1);
+    }
+
+    .video-note {
+        margin: 0;
+        font-size: var(--legal-date-size);
+        color: var(--color-grey);
+    }
+
+    @media (width < 768px) {
+        .video-play {
+            width: 88px;
+            height: 56px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .video-play,
+        .video-play::before {
+            transition: none;
+        }
     }
 </style>

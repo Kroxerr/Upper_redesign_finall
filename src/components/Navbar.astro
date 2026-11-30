@@ -1,15 +1,20 @@
 ---
+// "/#about" = the main page, section "about". Works from every page.
 const menuItems = [
-    { label: 'Co děláme?', href: '#about' },
-    { label: 'Projekty a akce', href: '#events' },
-    { label: 'Kalendář akcí', href: '#calendar' },
-    { label: 'Co o nás říkají?', href: '#testimonials' },
-    { label: 'Kontakty', href: '#contacts' },
+    { label: 'Co děláme?', href: '/#about' },
+    { label: 'Projekty a akce', href: '/#events' },
+    { label: 'Kalendář akcí', href: '/#calendar' },
+    { label: 'Co o nás říkají?', href: '/#testimonials' },
+    { label: 'Kontakty', href: '/#contacts' },
 ];
+
+// On other pages (cookies…) there's no hero logo, so the navbar shows its own, linking home.
+const { showHomeLogo = false } = Astro.props;
 
 import FmkFullLogo from '../assets/icons/fmk-full-logo.svg';
 import FmkUrlLogo from '../assets/icons/fmk-url-logo.svg';
 import MenuIcon from '../assets/icons/hamburger-menu.svg';
+import UpperLogo from '../assets/icons/upper-logo-full.svg';
 import { socialLinks } from '../data/socialLinks.js';
 ---
 
@@ -26,6 +31,12 @@ import { socialLinks } from '../data/socialLinks.js';
             <span class="navbar-logo-full"><FmkFullLogo /></span>
             <span class="navbar-logo-small"><FmkUrlLogo /></span>
         </a>
+
+        {showHomeLogo && (
+            <a class="navbar-home" href="/" aria-label="UPPER – hlavní stránka" data-hover="scale">
+                <UpperLogo aria-hidden="true" />
+            </a>
+        )}
 
         <button
             class="navbar-menu-button"
@@ -82,15 +93,12 @@ import { socialLinks } from '../data/socialLinks.js';
         pointer-events: none;
     }
     .navbar-logo,
-    .navbar-menu-button {
+    .navbar-menu-button,
+    .navbar-home {
         pointer-events: auto;
     }
-    /* Hidden during the intro, scripts/hero.js slides them in */
-    :global(html[data-intro]) .navbar-logo,
-    :global(html[data-intro]) .navbar-menu-button {
-        visibility: hidden;
-    }
     .navbar-inner {
+        position: relative;
         max-width: var(--grid-max-width);
         margin-inline: auto;
         padding: var(--space-xl) var(--grid-margin);
@@ -113,6 +121,22 @@ import { socialLinks } from '../data/socialLinks.js';
     }
     .navbar-logo-small {
         display: none;
+    }
+    /* UPPER logo in the middle, same spot and size as the docked hero logo */
+    .navbar-home {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        display: flex;
+    }
+    .navbar-home svg {
+        height: var(--navbar-logo-height);
+        width: auto;
+    }
+    /* Hidden while the menu is open, like the hero logo */
+    .navbar-inner:has([aria-expanded="true"]) .navbar-home {
+        visibility: hidden;
     }
     .navbar-menu-button {
         color: inherit;
@@ -273,9 +297,11 @@ import { socialLinks } from '../data/socialLinks.js';
         button.addEventListener('click', () => (isOpen ? closeMenu() : openMenu()));
 
         // Menu items scroll to their section. Social links just close the menu.
-        menu.querySelectorAll('.menu-link').forEach((link) => {
+        menu.querySelectorAll<HTMLAnchorElement>('.menu-link').forEach((link) => {
             link.addEventListener('click', (event) => {
-                const section = document.querySelector(link.getAttribute('href'));
+                // link.hash = the "#about" part. Not found = we're on another page,
+                // so the link just opens the main page at that section.
+                const section = link.hash ? document.querySelector(link.hash) : null;
                 closeMenu();
                 if (!section) return;
 

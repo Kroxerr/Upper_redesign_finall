@@ -19,7 +19,7 @@ const photos = Object.entries(
                     style={`--ratio: ${photo.width / photo.height}`}
                     formats={['avif', 'webp']}
                     widths={[480, 800, 1200, 1600]}
-                    sizes="(width < 768px) 90vw, 35vw"
+                    sizes="(width < 768px) 90vw, (width < 1024px) 70vw, 35vw"
                     loading="eager"
                     fetchpriority="low"
                 />
@@ -54,9 +54,17 @@ const photos = Object.entries(
         border-radius: var(--radius-s);
     }
 
+    /* Tablet: photos go up one by one in the middle */
+    @media (width < 1024px) {
+        .gallery {
+            --gallery-image-width: 70vw;
+        }
+    }
+
+    /* Phone */
     @media (width < 768px) {
         .gallery {
-            --gallery-image-width: 90vw
+            --gallery-image-width: 90vw;
         }
     }
 </style>

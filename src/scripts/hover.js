@@ -67,8 +67,10 @@ function setupElement(element) {
         if (scales) gsap.to(element, { scale: 1, duration, ease, overwrite: 'auto' });
     };
 
-    element.addEventListener('mouseenter', enter);
-    element.addEventListener('mouseleave', leave);
+    // A parent with [data-hover-trigger] (e.g. the whole video) can start the hover instead.
+    const trigger = element.closest('[data-hover-trigger]') ?? element;
+    trigger.addEventListener('mouseenter', enter);
+    trigger.addEventListener('mouseleave', leave);
 
     element.addEventListener('focus', () => {
         if (element.matches(':focus-visible')) {

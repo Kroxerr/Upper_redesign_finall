@@ -1,0 +1,336 @@
+---
+// OLD INTRO (saved for later): the big UPPER logo in the middle flies up into the navbar.
+// To bring it back: in pages/index.astro import Hero2 instead of Hero
+//   import Hero from '../components/Hero2.astro';
+import ArrowUp from '../assets/icons/arrow-plain-up.svg';
+import { nbsp } from '../utils/nbsp';
+import { logoShapes } from '../data/logoShapes.js';
+
+const title = 'Jsme platforma pro rozvoj kulturních kreativních odvětví';
+
+// The title is split into words, and every word into letters, right here
+// at build time, so the browser gets the letters ready-made.
+// A one-letter word (a, i, k, o, s, u, v, z) is glued to the next word,
+// so it can never be left alone at the end of a line.
+const words = title.split(' ');
+const wordGroups: string[][] = []; // a list of groups, each group a list of words
+words.forEach((word, i) => {
+    const previousWord = words[i - 1];
+    if (previousWord && /^[aikosuvz]$/i.test(previousWord)) {
+        wordGroups[wordGroups.length - 1].push(word);
+    } else {
+        wordGroups.push([word]);
+    }
+});
+
+// The 7 shapes of the UPPER logo live in data/logoShapes.js (the page transition uses them too).
+
+// 24 arrows in 3 sizes (lg / md / sm). left / top = position in % of the hero.
+const arrows = [
+    { tier: 'lg', left: 22.50, top: 9.00 },
+    { tier: 'sm', left: 35.76, top: 46.00 },
+    { tier: 'lg', left: 54.78, top: 93.90 },
+    { tier: 'md', left: 90.79, top: 64.68 },
+    { tier: 'sm', left: 5.42, top: 37.65 },
+    { tier: 'md', left: 90.11, top: 34.93 },
+    { tier: 'lg', left: 26.07, top: 38.66 },
+    { tier: 'sm', left: 80.93, top: 91.19 },
+    { tier: 'md', left: 30.86, top: 68.64 },
+    { tier: 'sm', left: 82.20, top: 40.98 },
+    { tier: 'md', left: 70.40, top: 18.71 },
+    { tier: 'sm', left: 65.15, top: 45.72 },
+    { tier: 'sm', left: 42.68, top: 91.84 },
+    { tier: 'sm', left: 87.43, top: 94.23 },
+    { tier: 'md', left: 42.67, top: 58.80 },
+    { tier: 'sm', left: 51.93, top: 69.69 },
+    { tier: 'md', left: 15.03, top: 13.50 },
+    { tier: 'lg', left: 62.10, top: 11.27 },
+    { tier: 'lg', left: 70.62, top: 59.67 },
+    { tier: 'md', left: 12.01, top: 68.92 },
+    { tier: 'sm', left: 84.98, top: 48.00 },
+    { tier: 'lg', left: 2.63, top: 90.50 },
+    { tier: 'sm', left: 22.52, top: 95.23 },
+    { tier: 'md', left: 48.24, top: 37.59 },
+];
+---
+
+<section class="hero" id="top">
+    <!-- Starts big in the middle, then flies up into the navbar (scripts/hero.js).
+         Once it's there, clicking it scrolls back to the top. -->
+    <button class="hero-logo" type="button" aria-label="UPPER – zpět na začátek stránky">
+        <svg viewBox="0 0 1118 378" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
+            <defs>
+                {logoShapes.map((shape, i) => (
+                    <clipPath id={`hero-logo-clip-${i + 1}`}>
+                        <rect x={shape.clip.x} y={shape.clip.y} width={shape.clip.width} height={shape.clip.height} />
+                    </clipPath>
+                ))}
+            </defs>
+            {logoShapes.map((shape, i) => (
+                <g clip-path={`url(#hero-logo-clip-${i + 1})`}>
+                    <path
+                        class="hero-logo-shape"
+                        data-shape={i + 1}
+                        data-offset={shape.offset}
+                        d={shape.d}
+                        fill="currentColor"
+                    />
+                </g>
+            ))}
+        </svg>
+    </button>
+
+    <div class="hero-arrows" aria-hidden="true">
+        {arrows.map((arrow) => (
+            <ArrowUp
+                class={`hero-arrow hero-arrow--${arrow.tier}`}
+                data-tier={arrow.tier}
+                style={`left: ${arrow.left}%; top: ${arrow.top}%;`}
+            />
+        ))}
+    </div>
+
+    <div class="hero-content">
+    <h1 class="hero-title">
+        <!-- Screen readers read this normal copy... -->
+        <span class="visually-hidden">{nbsp(title)}</span>
+        <!-- ...and everyone else sees the letters, each in its own mask. -->
+        <span class="hero-title-letters" aria-hidden="true">
+            {wordGroups.map((group, i) => (
+                <>
+                    {i > 0 && ' '}
+                    <span class="hero-title-word">
+                        {[...group.join(' ')].map((letter) => (
+                            letter === ' '
+                                ? ' '
+                                : <span class="hero-letter-mask"><span class="hero-letter">{letter}</span></span>
+                        ))}
+                    </span>
+                </>
+            ))}
+        </span>
+    </h1>
+    </div>
+
+    <!-- "Scroll down" hint: a mouse with a scrolling wheel, and chevrons
+         lighting up one after another. Animated with CSS only. -->
+    <div class="hero-scroll" aria-hidden="true">
+        <div class="hero-scroll-icon">
+            <span class="hero-scroll-mouse"><span class="hero-scroll-wheel"></span></span>
+            <span class="hero-scroll-chevrons">
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </div>
+    </div>
+</section>
+
+<style>
+    .hero {
+        /* Change the arrows' color here */
+        --hero-arrow-color: var(--color-red);
+
+        position: relative;
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Logo. Its size and position are set by scripts/hero.js. */
+    .hero-logo {
+        position: fixed;
+        top: 0;
+        left: 50%;
+        z-index: 800; /* under the menu (900), so the open menu covers it */
+        height: 40px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-red);
+        cursor: default;
+        opacity: 0; /* the script shows it once the shapes are hidden in their masks */
+    }
+    .hero-logo.is-docked {
+        cursor: pointer;
+    }
+    .hero-logo svg {
+        display: block;
+        height: 100%;
+        width: auto;
+        overflow: visible;
+    }
+
+    /* Arrows */
+    .hero-arrows {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .hero-arrow {
+        position: absolute;
+        height: auto;
+        color: var(--hero-arrow-color);
+        visibility: hidden; /* shown by the script when they start flying */
+    }
+    .hero-arrow :global(path) {
+        fill: currentColor;
+    }
+    .hero-arrow--lg { width: 3rem; }      /* 48px */
+    .hero-arrow--md { width: 1.875rem; }  /* 30px */
+    .hero-arrow--sm { width: 0.875rem; }  /* 14px */
+
+    /* Title. Sits in the 12 column grid: columns 2-11 on big desktop,
+       the full width on smaller screens. */
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: var(--grid-max-width);
+        padding-inline: var(--grid-margin);
+        display: grid;
+        grid-template-columns: repeat(var(--grid-columns), 1fr);
+        column-gap: var(--grid-gutter);
+    }
+    .hero-title {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: var(--title-size);
+        line-height: var(--title-line);
+        font-weight: var(--font-semibold);
+        letter-spacing: -0.01em;
+        text-align: center;
+        color: var(--color-black);
+    }
+    .hero-title-word {
+        display: inline-block;
+        white-space: nowrap;
+        vertical-align: top;
+    }
+    /* Same mask trick as the hover text roll (global.css): the mask is a
+       bit bigger than the letter (padding), and pulled back in with the same
+       negative margin, so accents and descenders never get cut off. */
+    .hero-letter-mask {
+        display: inline-block;
+        vertical-align: top;
+        overflow: clip;
+        margin: -0.25em -0.2em;
+    }
+    .hero-letter {
+        display: inline-block;
+        padding: 0.25em 0.2em;
+        transform: translateY(100%); /* hidden until the script slides it up */
+    }
+
+    /* "Scroll down" hint */
+    .hero-scroll {
+        position: absolute;
+        bottom: var(--space-xxxl);
+        left: 0;
+        right: 0;
+        width: fit-content;
+        margin-inline: auto;
+        pointer-events: none;
+    }
+    .hero-scroll-icon {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-xs);
+        color: var(--color-lightgrey);
+        opacity: 0; /* faded in by the script when scrolling unlocks */
+    }
+    .hero-scroll-mouse {
+        position: relative;
+        display: block;
+        width: 26px;
+        height: 42px;
+        border: 2px solid currentColor;
+        border-radius: 13px;
+    }
+    .hero-scroll-wheel {
+        position: absolute;
+        top: 7px;
+        left: 50%;
+        width: 4px;
+        height: 8px;
+        margin-left: -2px;
+        border-radius: 2px;
+        background: currentColor;
+        animation: hero-scroll-wheel 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    .hero-scroll-chevrons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .hero-scroll-chevrons span {
+        display: block;
+        width: 10px;
+        height: 10px;
+        margin-top: -3px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+        opacity: 0;
+        animation: hero-scroll-chevron 1.6s ease-in-out infinite;
+    }
+    .hero-scroll-chevrons span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    .hero-scroll-chevrons span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    /* The wheel slides down and fades out */
+    @keyframes hero-scroll-wheel {
+        0% { transform: translateY(0); opacity: 0; }
+        15% { opacity: 1; }
+        75%, 100% { transform: translateY(14px); opacity: 0; }
+    }
+    /* Each chevron lights up and fades, top to bottom */
+    @keyframes hero-scroll-chevron {
+        0% { opacity: 0; }
+        40% { opacity: 1; }
+        80%, 100% { opacity: 0; }
+    }
+
+    /* Navbar items are hidden during this intro, scripts/hero2.js slides them in */
+    :global(html[data-intro] .navbar-logo),
+    :global(html[data-intro] .navbar-menu-button) {
+        visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-scroll-wheel,
+        .hero-scroll-chevrons span {
+            animation: none;
+            opacity: 1;
+        }
+    }
+
+    @media (width >= 1280px) {
+        .hero-title {
+            grid-column: 2 / 12;
+        }
+    }
+
+    @media (width < 768px) {
+        .hero {
+            height: 100svh;
+        }
+        .hero-logo {
+            height: 28px;
+        }
+        .hero-arrow--lg { width: 1.5rem; }     /* 24px */
+        .hero-arrow--md { width: 0.9375rem; }  /* 15px */
+        .hero-arrow--sm { width: 0.4375rem; }  /* 7px */
+    }
+</style>
+
+<script>
+    import '../scripts/hero2.js';
+</script>

@@ -16,9 +16,12 @@ function createEvent(template, event) {
 
     if (isSafeLink(event.url)) {
         link.href = event.url;
+        link.dataset.cursor = 'Přejít na událost'; // shown by the context cursor
     } else {
+        // No link: a plain box, so no hover effect either.
         link.removeAttribute('target');
         link.removeAttribute('rel');
+        link.removeAttribute('data-hover');
         fragment.querySelector('.external-link').remove();
     }
 

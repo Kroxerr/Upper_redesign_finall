@@ -1,0 +1,54 @@
+---
+// Red cover with the white UPPER logo, shown when going from one page to another.
+// The animation itself is in scripts/page-transition.js.
+import { logoShapes } from '../data/logoShapes.js';
+---
+
+<div class="page-transition" aria-hidden="true">
+    <svg class="page-transition-logo" viewBox="0 0 1118 378" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <defs>
+            {logoShapes.map((shape, i) => (
+                <clipPath id={`page-transition-clip-${i + 1}`}>
+                    <rect x={shape.clip.x} y={shape.clip.y} width={shape.clip.width} height={shape.clip.height} />
+                </clipPath>
+            ))}
+        </defs>
+        {logoShapes.map((shape, i) => (
+            <g clip-path={`url(#page-transition-clip-${i + 1})`}>
+                <path class="page-transition-shape" data-offset={shape.offset} d={shape.d} fill="currentColor" />
+            </g>
+        ))}
+    </svg>
+</div>
+
+<style>
+    .page-transition {
+        position: fixed;
+        inset: 0;
+        z-index: 10000; /* above everything, even the navbar and the context cursor */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--color-red);
+        color: var(--color-white);
+        visibility: hidden;
+    }
+
+    /* Shown only while a transition runs. When a new page opens through the transition,
+       the script in Layout.astro sets this before anything is drawn, so the page starts covered. */
+    :global(html[data-transition]) .page-transition {
+        visibility: visible;
+    }
+
+    /* Same size as the UPPER logo in the navbar */
+    .page-transition-logo {
+        display: block;
+        height: var(--navbar-logo-height);
+        width: auto;
+        overflow: visible;
+    }
+</style>
+
+<script>
+    import '../scripts/page-transition.js';
+</script>

@@ -1,3 +1,5 @@
+// NEW INTRO: red cover with "Jsme (UPPER)", like the page transition.
+// (The old intro, with the big logo flying into the navbar, is saved in scripts/hero2.js.)
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
@@ -6,7 +8,7 @@ import './smooth-scroll.js'; // makes sure the smooth scroll exists before we us
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 
-// The intro always starts at the very top of the page.
+// The page always starts at the very top.
 history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
@@ -19,89 +21,102 @@ if (hero && logo) {
 
 function setupHero() {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Layout.astro already decided if the intro plays (first visit in this tab only).
+    const playsIntro = document.documentElement.hasAttribute('data-intro');
+    // true when the page was refreshed (F5 / reload button)
+    const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    // Coming from another page to a section, e.g. /#contacts (not on refresh: that goes to the top)
+    const target = !isReload && location.hash ? document.getElementById(location.hash.slice(1)) : null;
     const canHover = window.matchMedia('(hover: hover)').matches;
     const smoother = ScrollSmoother.get(); // null when reduced motion is on
 
-    const shapes = [...logo.querySelectorAll('.hero-logo-shape')];
+    const intro = hero.querySelector('.hero-intro');
+    const introText = hero.querySelector('.hero-intro-text');
+    const introParts = [...hero.querySelectorAll('.hero-intro-part')]; // "J s m e" + the 7 logo shapes, left to right
     const letters = [...hero.querySelectorAll('.hero-letter')];
-    const arrows = [...hero.querySelectorAll('.hero-arrow')];
-    const arrowsBox = hero.querySelector('.hero-arrows');
     const scrollHint = hero.querySelector('.hero-scroll');
     const scrollHintIcon = hero.querySelector('.hero-scroll-icon');
 
-    // ---------- Settings ----------
-    // One curve shared by the logo, the letters and the scroll hint timing.
-    const introEase = CustomEase.create('intro', 'M0,0 C0.42,0 0.3,1 1,1');
-    const dockDuration = 1.2;   // logo flying up to the navbar
-    const arrowsDelay = 0.2;    // arrows start this long after the logo
-    const textDelay = 0.35;     // letters start this long after the logo
-    const letterDuration = 0.6; // one letter sliding up
-    const letterStagger = 0.02; // gap between two letters
-    const hintAt = 0.85;        // scroll unlocks at 85% of the text animation
+    // ---------- Settings (tweak the intro here) ----------
+    // All times are in seconds.
 
-    // How long each arrow size takes to fly across the screen.
-    // Big = "close" = fast, small = "far" = slow.
-    const arrowDurations = { lg: 1.0, md: 1.25, sm: 1.5 }; // all done before the text finishes
-    const arrowEase = 'power1.in'; // speeds up, never slows down -> never stops on screen
-    const arrowBuffer = 24;        // px past the screen edge, so nothing peeks in
+    // Easing, same as the page transition
+    const easeIn = 'expo.out';  // coming IN: as fast as possible at first, then brakes into place
+    const easeOut = 'expo.in';  // going OUT: slow at first, then as fast as possible
 
-    // ---------- Logo size and position ----------
-    const logoRatio = 1118 / 378; // logo width / height
-    const isPhone = () => window.innerWidth < 768;
-    const dockedHeight = () => (isPhone() ? 28 : 40);
+    // 1. "Jsme (UPPER)" on the red cover
+    const partsInAt = 0.2;      // the first letter starts this long after the page loads
+    const partDuration = 0.4;   // one letter sliding up
+    const partStagger = 0.025;  // gap between two letters (left to right). Smaller = more together
+    const holdTime = 0.4;      // how long "Jsme (UPPER)" stays on screen before leaving
 
-    // Docked top = the logo's center lines up with the navbar's center.
-    const dockedTop = () => {
+    // 2. Red cover leaving through the top (takes "Jsme (UPPER)" with it)
+    const coverDuration = 0.8;
+
+    // 3. Hero title ("Jsme platforma pro rozvoj…")
+    const titleAt = 0.45;       // starts this long after the cover starts leaving
+    const titleEase = CustomEase.create('intro', 'M0,0 C0.42,0 0.3,1 1,1');
+    const letterDuration = 0.55; // one letter sliding up
+    const letterStagger = 0.014; // gap between two letters. Smaller = more together
+
+    // 4. Scrolling
+    const hintAt = 0.85;        // scroll unlocks at 85% of the title animation
+    const hintFadeIn = 0.8;     // the "scroll down" mouse icon fading in
+
+    // ---------- UPPER logo: sits in the navbar from the start ----------
+    // Its height comes from --navbar-logo-height in tokens.css (40px, 28px on phones).
+    const logoHeight = () =>
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navbar-logo-height')) || 40;
+
+    // The logo's center lines up with the navbar's center.
+    const logoTop = () => {
         const navbar = document.querySelector('.navbar-inner').getBoundingClientRect();
-        return navbar.top + navbar.height / 2 - dockedHeight() / 2;
-    };
-
-    // Big logo = 60% of the screen width (80% on phones), centered on screen.
-    const bigLogo = () => {
-        const height = (window.innerWidth * (isPhone() ? 0.8 : 0.6)) / logoRatio;
-        return {
-            scale: height / dockedHeight(),
-            y: (window.innerHeight - height) / 2 - dockedTop(),
-        };
+        return navbar.top + navbar.height / 2 - logoHeight() / 2;
     };
 
     // position: fixed doesn't work inside the smooth scroll content,
     // so the logo moves out of it, straight into <body>.
     document.body.append(logo);
 
-    let dockStarted = false;
-    let isDocked = false;
-
-    const placeLogo = () => {
-        gsap.set(logo, { top: dockedTop(), height: dockedHeight() });
-        if (!dockStarted) gsap.set(logo, bigLogo());
-    };
-
-    gsap.set(logo, { xPercent: -50, transformOrigin: '50% 0%' });
+    const placeLogo = () => gsap.set(logo, { top: logoTop() });
+    gsap.set(logo, { xPercent: -50, opacity: 1 });
     placeLogo();
     window.addEventListener('resize', placeLogo);
     window.addEventListener('load', placeLogo);
 
-    const dock = () => {
-        isDocked = true;
-        logo.classList.add('is-docked');
-    };
+    setupLogoHover();
+    setupLogoClick();
 
-    // ---------- Starting states ----------
-    gsap.set(shapes, { y: (i, shape) => Number(shape.dataset.offset) });
-    gsap.set(logo, { opacity: 1 });
+    // Title letters start hidden in their masks (also set in CSS, but GSAP needs to know it too).
     gsap.set(letters, { y: 0, yPercent: 100 });
 
-    // ---------- Reduced motion: show the end state right away ----------
-    if (reduceMotion) {
-        dockStarted = true;
-        gsap.set(logo, { scale: 1, y: 0 });
-        gsap.set(shapes, { y: 0 });
+    // ---------- No intro this time: show the end state right away ----------
+    if (!playsIntro) {
+        intro?.remove();
         gsap.set(letters, { yPercent: 0 });
         gsap.set(scrollHintIcon, { opacity: 1 });
-        dock();
-        setupLogoClick();
+        if (!reduceMotion) fadeScrollHint();
+        if (target) scrollToTarget();
         return;
+    }
+
+    // Jumps to the section as soon as all scripts are ready (still under the transition cover),
+    // and once more when everything (images too) has loaded, in case the page height changed.
+    function scrollToTarget() {
+        const jump = () => {
+            if (smoother) {
+                smoother.scrollTo(target, false, 'top top');
+            } else {
+                target.scrollIntoView();
+            }
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            ScrollTrigger.refresh();
+            jump();
+        });
+        window.addEventListener('load', jump);
+        // Removes "#contacts" from the address, so a refresh starts at the top again.
+        history.replaceState(null, '', location.pathname);
     }
 
     // Lock scrolling until the intro is (almost) done.
@@ -112,118 +127,85 @@ function setupHero() {
         smoother.paused(true);
     }
 
+    // The cover is position: fixed too, so it moves into <body> as well.
+    document.body.append(intro);
+
+    fadeScrollHint();
+
     // ---------- Scroll hint: fades out over the first 35% of a screen of scrolling ----------
     // (its own animation is plain CSS, see Hero.astro)
-    gsap.to(scrollHint, {
-        opacity: 0,
-        ease: 'none',
-        scrollTrigger: {
-            trigger: hero,
-            start: 'top top',
-            end: () => '+=' + window.innerHeight * 0.35,
-            scrub: true,
-        },
-    });
-
-    // ---------- Arrows: fly from below the screen, out past the top ----------
-    // All arrows of one size move together as one layer, so they keep their
-    // scattered layout: the whole layer starts below the screen and ends above it.
-    const belowScreen = () => window.innerHeight + arrowBuffer;
-    const aboveScreen = () => -(arrowsBox.offsetHeight + 48 + arrowBuffer); // 48 = biggest arrow
-
-    function flyArrows() {
-        const timeline = gsap.timeline();
-
-        Object.entries(arrowDurations).forEach(([tier, duration]) => {
-            const group = arrows.filter((arrow) => arrow.dataset.tier === tier);
-            timeline.fromTo(
-                group,
-                { y: belowScreen, autoAlpha: 1 },
-                { y: aboveScreen, duration, ease: arrowEase },
-                0
-            );
+    function fadeScrollHint() {
+        gsap.to(scrollHint, {
+            opacity: 0,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: hero,
+                start: 'top top',
+                end: () => '+=' + window.innerHeight * 0.35,
+                scrub: true,
+            },
         });
-
-        // They're all out of view now, so hide them for good.
-        timeline.set(arrows, { autoAlpha: 0 });
-        return timeline;
     }
 
     // ---------- Intro timeline ----------
-    // 1. The logo shapes slide up: 4 -> 3 & 5 -> 2 & 6 -> 1 & 7
-    const shape = (...numbers) => numbers.map((n) => shapes[n - 1]);
+    // Where each part starts: letters 100% down (their own height),
+    // logo shapes down by their mask height (data-offset).
+    const startY = (i, part) => (part.dataset.offset ? Number(part.dataset.offset) : 0);
+    const startYPercent = (i, part) => (part.dataset.offset ? 0 : 100);
 
-    gsap.timeline({
-        defaults: { y: 0, duration: 0.8, ease: 'power4.out' },
-        onComplete: playIntro,
-    })
-        .to(shape(4), {}, 0.1)
-        .to(shape(3, 5), {}, 0.2)
-        .to(shape(2, 6), {}, 0.25)
-        .to(shape(1, 7), {}, 0.35);
+    gsap.set(introParts, { y: startY, yPercent: startYPercent });
+    gsap.set(introText, { visibility: 'visible' });
 
-    // 2. Then the logo flies up, the arrows fly past and the letters pop up.
-    function playIntro() {
-        dockStarted = true;
-        const intro = gsap.timeline();
+    const timeline = gsap.timeline();
 
-        intro.fromTo(
-            logo,
-            { scale: () => bigLogo().scale, y: () => bigLogo().y },
-            { scale: 1, y: 0, duration: dockDuration, ease: introEase, onComplete: dock },
-            0
-        );
+    // 1. "Jsme (UPPER)" slides up, letter by letter, left to right.
+    timeline.to(
+        introParts,
+        { y: 0, yPercent: 0, duration: partDuration, stagger: partStagger, ease: easeIn },
+        partsInAt
+    );
 
-        intro.add(flyArrows(), arrowsDelay);
+    // 2. It stays for a moment, then the red cover leaves through the top, taking the text with it.
+    const leaveAt = timeline.duration() + holdTime;
+    timeline.to(intro, { yPercent: -100, duration: coverDuration, ease: easeOut, onComplete: () => intro.remove() }, leaveAt);
 
-        const text = gsap.to(letters, {
-            yPercent: 0,
-            duration: letterDuration,
-            stagger: letterStagger,
-            ease: introEase,
-        });
-        intro.add(text, textDelay);
+    // 3. Meanwhile the title letters pop up.
 
-        intro.call(unlockScroll, null, textDelay + text.duration() * hintAt);
-    }
+    const title = gsap.to(letters, {
+        yPercent: 0,
+        duration: letterDuration,
+        stagger: letterStagger,
+        ease: titleEase,
+    });
+    timeline.add(title, leaveAt + titleAt);
 
-    // 3. Show the scroll hint and let the user scroll.
+    timeline.call(unlockScroll, null, leaveAt + titleAt + title.duration() * hintAt);
+
+    // 4. Show the scroll hint and let the user scroll.
     function unlockScroll() {
         delete document.documentElement.dataset.intro;
         const menuIsOpen = document.getElementById('menu-button')?.getAttribute('aria-expanded') === 'true';
         if (smoother && !menuIsOpen) smoother.paused(false);
 
-        gsap.to(scrollHintIcon, { opacity: 1, duration: 0.8, ease: 'power1.out' });
-
-        // The FMK logo and the menu button slide down into place from above the screen.
-        // Each item starts just above the screen: measured once, before anything moves.
-        const navItems = [...document.querySelectorAll('.navbar-logo, .navbar-menu-button')];
-        const aboveScreen = navItems.map((item) => -(item.getBoundingClientRect().bottom + 10));
-        gsap.fromTo(
-            navItems,
-            { y: (i) => aboveScreen[i], visibility: 'visible' },
-            { y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }
-        );
+        gsap.to(scrollHintIcon, { opacity: 1, duration: hintFadeIn, ease: 'power1.out' });
     }
 
-    // ---------- Docked logo: hover scale + click to top ----------
-    if (canHover) {
+    // ---------- Logo in the navbar: hover scale + click to top ----------
+    function setupLogoHover() {
+        if (!canHover || reduceMotion) return;
         const logoSvg = logo.querySelector('svg');
         const hoverEase = CustomEase.create('logoHover', 'M0,0 C0.16,1 0.3,1 1,1');
 
         logo.addEventListener('mouseenter', () => {
-            if (isDocked) gsap.to(logoSvg, { scale: 1.05, duration: 0.4, ease: hoverEase, overwrite: 'auto' });
+            gsap.to(logoSvg, { scale: 1.05, duration: 0.4, ease: hoverEase, overwrite: 'auto' });
         });
         logo.addEventListener('mouseleave', () => {
             gsap.to(logoSvg, { scale: 1, duration: 0.4, ease: hoverEase, overwrite: 'auto' });
         });
     }
 
-    setupLogoClick();
-
     function setupLogoClick() {
         logo.addEventListener('click', () => {
-            if (!isDocked) return;
             if (smoother) {
                 smoother.scrollTo(0, true);
             } else {

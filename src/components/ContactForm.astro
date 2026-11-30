@@ -1,40 +1,71 @@
-<section class="form">
-    <form class="form-inner">
-        <h2 class="section-headline">Napište nám ;)</h2>
-        <input
-            class="form-look form-layout"
-            id="form-email"
-            type="email"
-            name="email"
-            autocomplete="email"
-            placeholder="Email*"
-            required
-        />
-        <textarea
-            class="form-look"
-            id="form-message"
-            name="message"
-            placeholder="Zpráva"
-            rows="5"
-        ></textarea>
-        <div class="checkbox-container">
-           <input
-                class="checkbox"
-                type="checkbox"
-                id="checkbox"
-                name="checkbox"
-                required
-            >
-            <p class="checkbox-text">Odesláním formuláře berete na vědomí, že dochází ke zpracování Vašeho e-mailu za účelem vyřízení Vašeho dotazu.</p>
-        </div>
-        <button
-            class="send-button"
-            type="button"
-            data-hover="text scale"
-        >
-            <span class="send-button-text" data-hover-label>Odeslat →</span>
+---
+import Check from '../assets/icons/check.svg';
+---
 
+<section class="form">
+    <!-- novalidate = the browser's own error bubbles are off, the script below shows our own messages -->
+    <form class="form-inner" novalidate>
+        <h2 class="section-headline">Napište nám ;)</h2>
+
+        <div class="form-field form-field--email">
+            <label class="visually-hidden" for="form-email">E-mail (povinné)</label>
+            <input
+                class="form-look"
+                id="form-email"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="Email*"
+                required
+                aria-describedby="form-email-error"
+            />
+            <p class="form-error" id="form-email-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+            <label class="visually-hidden" for="form-message">Zpráva</label>
+            <textarea
+                class="form-look"
+                id="form-message"
+                name="message"
+                placeholder="Zpráva"
+                rows="5"
+            ></textarea>
+        </div>
+
+        <div class="checkbox-field">
+            <!-- The whole label is clickable: the box and the text -->
+            <label class="checkbox-container" for="form-consent">
+                <span class="checkbox-box">
+                    <input
+                        class="checkbox"
+                        type="checkbox"
+                        id="form-consent"
+                        name="consent"
+                        required
+                        aria-describedby="form-consent-error"
+                    />
+                    <Check class="checkbox-tick" aria-hidden="true" />
+                </span>
+                <span class="checkbox-text">Odesláním formuláře berete na vědomí, že dochází ke zpracování Vašeho e-mailu za účelem vyřízení Vašeho dotazu.</span>
+            </label>
+            <p class="form-error" id="form-consent-error" hidden></p>
+        </div>
+
+        <!-- Button text in 2 layers: "Odeslat →" and, under it, "Odesláno".
+             After sending, the layers slide up to show "Odesláno" (script below).
+             The hover roll (scripts/hover.js) works inside the first layer, as before. -->
+        <button class="send-button" type="submit" data-hover="text scale">
+            <span class="send-button-mask">
+                <span class="send-button-track">
+                    <span class="send-button-text" data-hover-label>Odeslat →</span>
+                    <span class="send-button-sent" aria-hidden="true">Odesláno</span>
+                </span>
+            </span>
         </button>
+
+        <!-- Read out by screen readers after sending -->
+        <p class="visually-hidden" role="status" id="form-status"></p>
     </form>
 </section>
 
@@ -52,6 +83,7 @@
         grid-column: 4 / 10;
     }
     textarea {
+        display: block;
         resize: none;
     }
     .section-headline {
@@ -69,9 +101,88 @@
         line-height: var(--form-text-line);
         font-weight: var(--font-regular);
     }
-    .form-layout {
+    .form-field--email {
         margin-bottom: var(--space-l);
     }
+
+    /* ---------- Errors ---------- */
+    /* Field with an error: red border (aria-invalid is set by the script) */
+    .form-look[aria-invalid="true"],
+    .checkbox[aria-invalid="true"] {
+        border-color: var(--color-red);
+    }
+    /* Error text, under the field that failed */
+    .form-error {
+        margin: var(--space-xs) 0 0;
+        font-size: var(--form-error-size);
+        line-height: var(--form-error-line);
+        font-weight: var(--font-regular);
+        color: var(--color-red);
+    }
+
+    /* ---------- Checkbox ---------- */
+    .checkbox-field {
+        margin: var(--space-xxl) 0;
+    }
+    .checkbox-container {
+        display: flex;
+        flex-direction: row;
+        gap: var(--space-m);
+        cursor: pointer;
+    }
+    .checkbox-box {
+        position: relative;
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        margin-top: 2px;
+    }
+    /* appearance: none = the browser's own checkbox look is off, so we can draw our own */
+    .checkbox {
+        appearance: none;
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 1px solid var(--color-grey);
+        border-radius: var(--radius-s);
+        background: none;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .checkbox:checked {
+        background-color: var(--color-red);
+        border-color: var(--color-red);
+    }
+    .checkbox:focus-visible {
+        outline: 2px solid var(--color-black);
+        outline-offset: 2px;
+    }
+    /* The tick sits on top of the box and shows when it's checked.
+       "+" = the element right after the checkbox. */
+    .checkbox-tick {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+    .checkbox:checked + .checkbox-tick {
+        opacity: 1;
+    }
+    .checkbox-text {
+        display: block;
+        font-size: var(--form-terms-size);
+        line-height: var(--form-terms-line);
+        font-weight: var(--font-regular);
+        color: var(--color-grey);
+        width: 400px;
+        max-width: 100%;
+    }
+
+    /* ---------- Send button ---------- */
     .send-button {
         font: inherit;
         display: flex;
@@ -79,39 +190,44 @@
         justify-content: center;
         width: 100%;
         padding: var(--space-xl) var(--space-xxl);
-        background: var(--color-red);
+        background: var(--color-black);
         border: none;
         border-radius: var(--radius-l);
+        cursor: pointer;
+        transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .send-button-text {
+    /* Added by the script while "Odesláno" shows */
+    .send-button.is-sent {
+        background: var(--color-red);
+    }
+    /* Same mask trick as the hover roll (global.css): bigger by padding, pulled back with margin,
+       so letters never get cut off. Only clips up/down, so a longer word is never cut at the sides. */
+    .send-button-mask {
+        display: block;
+        overflow: visible clip;
+        margin: -0.25em -0.2em;
         font-size: var(--button-big-size);
         line-height: var(--button-big-line);
         font-weight: var(--font-medium);
-        margin: 0;
         text-transform: uppercase;
         color: var(--color-white);
     }
-    .checkbox-container {
-        display: flex;
-        flex-direction: row;
-        gap: var(--space-m);
-        margin: var(--space-xxl) 0;
+    .send-button-track {
+        display: block;
+        position: relative;
+        padding: 0.25em 0.2em;
     }
-    .checkbox {
-        width: 28px;
-        height: 28px;
-        background-color: none;
-        border: 1px solid var(--color-grey);
-        margin: 0;
-        margin-top: 2px;
+    .send-button-text {
+        display: block;
     }
-    .checkbox-text {
-        font-size: var(--form-terms-size);
-        line-height: var(--form-terms-line);
-        font-weight: var(--font-regular);
-        color: var(--color-grey);
-        width: 400px;
-        margin: 0;
+    .send-button-sent {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding: 0.25em 0.2em;
+        text-align: center;
+        white-space: nowrap;
     }
 
     @media (width < 1280px) {
@@ -120,7 +236,7 @@
         }
     }
 
-        @media (width < 1024px) {
+    @media (width < 1024px) {
         .form-inner {
             grid-column: 1 / -1;
         }
@@ -135,3 +251,110 @@
         }
     }
 </style>
+
+<script>
+    import { gsap } from 'gsap';
+    import { CustomEase } from 'gsap/CustomEase';
+
+    gsap.registerPlugin(CustomEase);
+
+    // <HTMLInputElement> etc. tells TypeScript what kind of element it is (so it knows about .value, .checked…)
+    const form = document.querySelector<HTMLFormElement>('.form-inner');
+    const email = document.querySelector<HTMLInputElement>('#form-email');
+    const consent = document.querySelector<HTMLInputElement>('#form-consent');
+    const emailError = document.querySelector<HTMLElement>('#form-email-error');
+    const consentError = document.querySelector<HTMLElement>('#form-consent-error');
+    const sendButton = document.querySelector<HTMLButtonElement>('.send-button');
+    const track = document.querySelector<HTMLElement>('.send-button-track');
+    const status = document.querySelector<HTMLElement>('#form-status');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------- Settings ----------
+    const sentTime = 2;        // seconds "Odesláno" stays on the button
+    const slideDuration = 0.4; // the button text sliding up / down
+    const slideEase = CustomEase.create('sent', 'M0,0 C0.16,1 0.3,1 1,1'); // same as the hover
+
+    // ---------- Error messages ----------
+    const messages = {
+        emailEmpty: 'Vyplňte prosím svůj e-mail.',
+        emailInvalid: 'Tohle nevypadá jako platný e-mail. Zkontrolujte ho prosím (např. jmeno@domena.cz).',
+        consentMissing: 'Pro odeslání prosím potvrďte souhlas se zpracováním e-mailu.',
+    };
+
+    // A valid e-mail = something @ something . at least 2 letters, no spaces.
+    // e.g. jmeno@domena.cz is OK; jmeno@domena, jmeno.domena.cz or "jm eno@domena.cz" are not.
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    // Shows (or hides, when message is '') the error under a field.
+    function setError(field: HTMLElement, errorElement: HTMLElement, message: string) {
+        errorElement.textContent = message;
+        errorElement.hidden = !message;
+        if (message) {
+            field.setAttribute('aria-invalid', 'true');
+        } else {
+            field.removeAttribute('aria-invalid');
+        }
+    }
+
+    if (form && email && consent && emailError && consentError && sendButton && track && status) {
+        let isSending = false;
+
+        // Each check returns the error text, or '' when everything is fine.
+        const checkEmail = () => {
+            const value = email.value.trim();
+            if (!value) return messages.emailEmpty;
+            if (!emailPattern.test(value)) return messages.emailInvalid;
+            return '';
+        };
+        const checkConsent = () => (consent.checked ? '' : messages.consentMissing);
+
+        // Leaving the e-mail field: check it, but only if something was typed
+        // (no error just for clicking through an empty field).
+        email.addEventListener('blur', () => {
+            if (email.value.trim()) setError(email, emailError, checkEmail());
+        });
+
+        // While an error is showing, re-check on every change, so it disappears as soon as it's fixed.
+        email.addEventListener('input', () => {
+            if (!emailError.hidden) setError(email, emailError, checkEmail());
+        });
+        consent.addEventListener('change', () => {
+            if (!consentError.hidden) setError(consent, consentError, checkConsent());
+        });
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault(); // stay on the page
+            if (isSending) return;
+
+            const emailMessage = checkEmail();
+            const consentMessage = checkConsent();
+            setError(email, emailError, emailMessage);
+            setError(consent, consentError, consentMessage);
+
+            // Something's wrong: move the cursor to the first field with an error.
+            if (emailMessage) return email.focus();
+            if (consentMessage) return consent.focus();
+
+            // TODO: here the form will be sent to the PHP script on the server (not ready yet).
+            showSent();
+            form.reset();
+        });
+
+        // "Odesláno" slides up and the button turns red, stays, then both go back.
+        function showSent() {
+            isSending = true;
+            status!.textContent = 'Zpráva byla odeslána.';
+
+            gsap.timeline({
+                onComplete: () => {
+                    isSending = false;
+                    status!.textContent = '';
+                },
+            })
+                .call(() => sendButton!.classList.add('is-sent'))
+                .to(track, { yPercent: -100, duration: reduceMotion ? 0 : slideDuration, ease: slideEase })
+                .call(() => sendButton!.classList.remove('is-sent'), [], `+=${sentTime}`)
+                .to(track, { yPercent: 0, duration: reduceMotion ? 0 : slideDuration, ease: slideEase });
+        }
+    }
+</script>

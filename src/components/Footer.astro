@@ -38,8 +38,8 @@ import { socialLinks } from '../data/socialLinks.js';
         </ul>
 
         <div class="footer-legal-links">
-            <a class="footer-legal-link" href="#">Zásady cookies</a>
-            <a class="footer-legal-link" href="#">Prohlášení o přístupnosti</a>
+            <a class="footer-legal-link" href="/zasady-cookies">Zásady cookies</a>
+            <a class="footer-legal-link" href="/prohlaseni-o-pristupnosti">Prohlášení o přístupnosti</a>
         </div>
 
         <p class="footer-legal-text">
@@ -210,3 +210,23 @@ import { socialLinks } from '../data/socialLinks.js';
     }
     }
 </style>
+
+<script>
+    import { ScrollSmoother } from 'gsap/ScrollSmoother';
+
+    // ScrollSmoother moves the page itself, so a normal "#top" jump doesn't work.
+    // The logo scrolls back up the same way the menu links do (works on every page).
+    const logo = document.querySelector<HTMLAnchorElement>('.footer-logo');
+
+    logo?.addEventListener('click', (event) => {
+        event.preventDefault();
+        const smoother = ScrollSmoother.get();
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (smoother) {
+            smoother.scrollTo(0, true);
+        } else {
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+    });
+</script>
