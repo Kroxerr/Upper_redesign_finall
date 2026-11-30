@@ -3,6 +3,9 @@
     src: url('/fonts/katarine-regular.woff2') format('woff2');
     font-weight: 400;
     font-display: swap;
+    ascent-override: 96.2%;
+    descent-override: 24%;
+    line-gap-override: 0%;
 }
 
 @font-face {
@@ -10,6 +13,9 @@
     src: url('/fonts/katarine-medium.woff2') format('woff2');
     font-weight: 500;
     font-display: swap;
+    ascent-override: 96.2%;
+    descent-override: 24%;
+    line-gap-override: 0%;
 }
 
 @font-face {
@@ -17,6 +23,9 @@
     src: url('/fonts/katarine-semibold.woff2') format('woff2');
     font-weight: 600;
     font-display: swap;
+    ascent-override: 96.2%;
+    descent-override: 24%;
+    line-gap-override: 0%;
 }
 
 *, *::before, *::after {

@@ -6,7 +6,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-if (!reduceMotion) {
+if (!reduceMotion && ScrollTrigger.isTouch !== 1) {
     ScrollSmoother.create({
         wrapper: '#smooth-wrapper',
         content: '#smooth-content',
