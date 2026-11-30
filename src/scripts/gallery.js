@@ -109,7 +109,24 @@ function createGallery(screen) {
     });
 }
 
+// Unpacks (decodes) the photos in the background about one screen before the gallery,
+// so the phone doesn't have to do it mid-animation. One photo at a time, to spread the work.
+function decodeAhead() {
+    ScrollTrigger.create({
+        trigger: section,
+        start: () => `top bottom+=${window.innerHeight}`,
+        once: true,
+        onEnter: async () => {
+            for (const image of stage.querySelectorAll('img')) {
+                await image.decode().catch(() => {});
+            }
+        },
+    });
+}
+
 if (stage && section && items.length) {
+    decodeAhead();
+
     gsap.matchMedia().add(
         {
             phone: '(width < 1024px)', // tablet and phone
