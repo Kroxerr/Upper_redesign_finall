@@ -3,6 +3,7 @@ import UpperArrow from '../assets/icons/upper-logo-icon.svg';
 import ExternalLink from '../assets/icons/arrow-external-link-big.svg';
 
 import { socialLinks } from '../data/socialLinks.js';
+import { link } from '../utils/link';
 ---
 
 <footer class="footer">
@@ -38,8 +39,8 @@ import { socialLinks } from '../data/socialLinks.js';
         </ul>
 
         <div class="footer-legal-links">
-            <a class="footer-legal-link" href="/zasady-cookies">Zásady cookies</a>
-            <a class="footer-legal-link" href="/prohlaseni-o-pristupnosti">Prohlášení o přístupnosti</a>
+            <a class="footer-legal-link" href={link('zasady-cookies')}>Zásady cookies</a>
+            <a class="footer-legal-link" href={link('prohlaseni-o-pristupnosti')}>Prohlášení o přístupnosti</a>
         </div>
 
         <p class="footer-legal-text">

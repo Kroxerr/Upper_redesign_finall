@@ -1,11 +1,13 @@
 ---
+import { link } from '../utils/link';
+
 // "/#about" = the main page, section "about". Works from every page.
 const menuItems = [
-    { label: 'Co děláme?', href: '/#about' },
-    { label: 'Projekty a akce', href: '/#events' },
-    { label: 'Kalendář akcí', href: '/#calendar' },
-    { label: 'Co o nás říkají?', href: '/#testimonials' },
-    { label: 'Kontakty', href: '/#contacts' },
+    { label: 'Co děláme?', href: link('#about') },
+    { label: 'Projekty a akce', href: link('#events') },
+    { label: 'Kalendář akcí', href: link('#calendar') },
+    { label: 'Co o nás říkají?', href: link('#testimonials') },
+    { label: 'Kontakty', href: link('#contacts') },
 ];
 
 // On other pages (cookies…) there's no hero logo, so the navbar shows its own, linking home.
@@ -33,7 +35,7 @@ import { socialLinks } from '../data/socialLinks.js';
         </a>
 
         {showHomeLogo && (
-            <a class="navbar-home" href="/" aria-label="UPPER – hlavní stránka" data-hover="scale">
+            <a class="navbar-home" href={link()} aria-label="UPPER – hlavní stránka" data-hover="scale">
                 <UpperLogo aria-hidden="true" />
             </a>
         )}
