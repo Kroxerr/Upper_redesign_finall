@@ -183,6 +183,11 @@
     --legal-text-line: var(--text-p1-line);
     --legal-label-size: var(--text-label-size);
     --legal-label-line: var(--text-p1-line);
+    /* 404 page */
+    --error-code-size: 14rem; /* 224px, the big "404" (bigger than any text style) */
+    --error-code-line: 1;
+    --error-text-size: var(--text-h6-size);
+    --error-text-line: var(--text-h6-line);
 }
 
 @media (width < 1280px) {
@@ -218,6 +223,8 @@
     --grid-columns: 8;
     --grid-gutter: 1rem; /* 16px */
     --grid-margin: 1.5rem; /* 24px */
+    /* 404 page */
+    --error-code-size: 11rem; /* 176px */
     }
 }
 
@@ -284,5 +291,9 @@
     --legal-text-size: var(--text-p2-size);
     --legal-text-line: var(--text-p2-line);
     --legal-label-line: var(--text-p2-line);
+    /* 404 page */
+    --error-code-size: 8rem; /* 128px */
+    --error-text-size: var(--text-p2-size);
+    --error-text-line: var(--text-p2-line);
     }
 }

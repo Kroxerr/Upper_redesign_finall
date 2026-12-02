@@ -1,0 +1,67 @@
+---
+// Shown when a page doesn't exist (e.g. a mistyped address).
+// Vercel and GitHub Pages use the built 404.html automatically.
+// On the UTB server, IT has to point "page not found" to /404.html.
+import Layout from '../layouts/Layout.astro';
+import { link } from '../utils/link';
+---
+
+<Layout title="Stránka nenalezena – UPPER - UTB">
+    <section class="error-page">
+        <h1 class="error-code"><span class="visually-hidden">Chyba </span>404</h1>
+        <p class="error-text">Omlouváme se, ale tahle stránka neexistuje nebo se nemůže načíst.</p>
+        <a class="error-button" href={link()} data-hover="text scale">
+            <span data-hover-label>Zpět na stránku</span>
+        </a>
+    </section>
+</Layout>
+
+<style>
+    .error-page {
+        min-height: 100svh;
+        max-width: var(--grid-max-width);
+        margin-inline: auto;
+        padding: calc(var(--space-xxxxxxxl) * 2) var(--grid-margin) var(--space-xxxxxxxl);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+    .error-code {
+        margin: 0 0 calc(var(--space-xxxxxxxl) * 1.5);
+        font-size: var(--error-code-size);
+        line-height: var(--error-code-line);
+        font-weight: var(--font-semibold);
+        color: var(--color-red);
+    }
+    .error-text {
+        margin: 0 0 var(--space-xxxl);
+        font-size: var(--error-text-size);
+        line-height: var(--error-text-line);
+        font-weight: var(--font-semibold);
+        color: var(--color-black);
+    }
+    /* Same look as the contact form's send button, but red */
+    .error-button {
+        display: inline-flex;
+        padding: var(--space-xl) var(--space-xxxxl);
+        background: var(--color-red);
+        border-radius: var(--radius-l);
+        font-size: var(--button-big-size);
+        line-height: var(--button-big-line);
+        font-weight: var(--font-medium);
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--color-white);
+    }
+
+    @media (width < 768px) {
+        .error-code {
+            margin-bottom: var(--space-xxxxxl);
+        }
+        .error-button {
+            padding: var(--space-l) var(--space-xl);
+        }
+    }
+</style>
