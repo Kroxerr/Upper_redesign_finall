@@ -33,6 +33,13 @@ import Check from '../assets/icons/check.svg';
             ></textarea>
         </div>
 
+        <!-- Spam trap: hidden from people, but bots fill in every field they find.
+             If this field comes back filled in, the server ignores the message. -->
+        <div class="form-trap" aria-hidden="true">
+            <label for="form-website">Nevyplňujte</label>
+            <input id="form-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
         <div class="checkbox-field">
             <!-- The whole label is clickable: the box and the text -->
             <label class="checkbox-container" for="form-consent">
@@ -63,6 +70,9 @@ import Check from '../assets/icons/check.svg';
                 </span>
             </span>
         </button>
+
+        <!-- Shown when sending fails (server or connection problem) -->
+        <p class="form-error form-send-error" id="form-send-error" role="alert" hidden></p>
 
         <!-- Read out by screen readers after sending -->
         <p class="visually-hidden" role="status" id="form-status"></p>
@@ -118,6 +128,18 @@ import Check from '../assets/icons/check.svg';
         line-height: var(--form-error-line);
         font-weight: var(--font-regular);
         color: var(--color-red);
+    }
+
+    /* Spam trap: moved off screen (not display:none, which some bots skip) */
+    .form-trap {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    .form-send-error {
+        margin-top: var(--space-l);
     }
 
     /* ---------- Checkbox ---------- */
@@ -264,12 +286,16 @@ import Check from '../assets/icons/check.svg';
     const consent = document.querySelector<HTMLInputElement>('#form-consent');
     const emailError = document.querySelector<HTMLElement>('#form-email-error');
     const consentError = document.querySelector<HTMLElement>('#form-consent-error');
+    const sendError = document.querySelector<HTMLElement>('#form-send-error');
+    const trap = document.querySelector<HTMLInputElement>('#form-website');
+    const message = document.querySelector<HTMLTextAreaElement>('#form-message');
     const sendButton = document.querySelector<HTMLButtonElement>('.send-button');
     const track = document.querySelector<HTMLElement>('.send-button-track');
     const status = document.querySelector<HTMLElement>('#form-status');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // ---------- Settings ----------
+    const formEndpoint = '/api/contact'; // the Python script (api/contact.py)
     const sentTime = 2;        // seconds "Odesláno" stays on the button
     const slideDuration = 0.4; // the button text sliding up / down
     const slideEase = CustomEase.create('sent', 'M0,0 C0.16,1 0.3,1 1,1'); // same as the hover
@@ -279,7 +305,11 @@ import Check from '../assets/icons/check.svg';
         emailEmpty: 'Vyplňte prosím svůj e-mail.',
         emailInvalid: 'Tohle nevypadá jako platný e-mail. Zkontrolujte ho prosím (např. jmeno@domena.cz).',
         consentMissing: 'Pro odeslání prosím potvrďte souhlas se zpracováním e-mailu.',
+        sendFailed: 'Zprávu se nepodařilo odeslat. Zkuste to prosím znovu za chvíli.',
     };
+
+    // When the page opened. The server rejects forms filled in faster than a human could.
+    const shownAt = Date.now();
 
     // A valid e-mail = something @ something . at least 2 letters, no spaces.
     // e.g. jmeno@domena.cz is OK; jmeno@domena, jmeno.domena.cz or "jm eno@domena.cz" are not.
@@ -296,7 +326,7 @@ import Check from '../assets/icons/check.svg';
         }
     }
 
-    if (form && email && consent && emailError && consentError && sendButton && track && status) {
+    if (form && email && consent && message && trap && emailError && consentError && sendError && sendButton && track && status) {
         let isSending = false;
 
         // Each check returns the error text, or '' when everything is fine.
@@ -322,7 +352,7 @@ import Check from '../assets/icons/check.svg';
             if (!consentError.hidden) setError(consent, consentError, checkConsent());
         });
 
-        form.addEventListener('submit', (event) => {
+        form.addEventListener('submit', async (event) => {
             event.preventDefault(); // stay on the page
             if (isSending) return;
 
@@ -335,9 +365,37 @@ import Check from '../assets/icons/check.svg';
             if (emailMessage) return email.focus();
             if (consentMessage) return consent.focus();
 
-            // TODO: here the form will be sent to the PHP script on the server (not ready yet).
-            showSent();
-            form.reset();
+            // Everything's fine: send it to the server.
+            isSending = true;
+            sendError.hidden = true;
+            sendButton.setAttribute('aria-busy', 'true');
+
+            try {
+                // fetch = send a request to the server and wait (await) for its answer.
+                const response = await fetch(formEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: email.value.trim(),
+                        message: message.value.trim(),
+                        consent: consent.checked,
+                        website: trap.value,          // the spam trap
+                        elapsed: Date.now() - shownAt, // milliseconds on the page
+                    }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.ok) throw new Error(result.error);
+
+                showSent();
+                form.reset();
+            } catch {
+                // No connection, server error, or the script isn't there (e.g. on GitHub Pages).
+                isSending = false;
+                sendError.textContent = messages.sendFailed;
+                sendError.hidden = false;
+            } finally {
+                sendButton.removeAttribute('aria-busy');
+            }
         });
 
         // "Odesláno" slides up and the button turns red, stays, then both go back.
