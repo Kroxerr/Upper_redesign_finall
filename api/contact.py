@@ -62,8 +62,8 @@ def check_form(data):
 
 
 def send_email(visitor_email, message):
-    user = os.environ['SMTP_USER']
-    password = os.environ['SMTP_PASSWORD']
+    user = os.environ['SMTP_USER'].strip()
+    password = os.environ['SMTP_PASSWORD'].replace(' ', '')  # Google shows it with spaces
     host = os.environ.get('SMTP_HOST', 'smtp.gmail.com')
     port = int(os.environ.get('SMTP_PORT', '465'))
 
@@ -80,16 +80,41 @@ def send_email(visitor_email, message):
         f'{message or "(bez zprávy)"}\n'
     )
 
+    # Try the chosen port first; if the connection fails, try the other common one.
+    ports = [port] + [p for p in (465, 587) if p != port]
+    for attempt, current_port in enumerate(ports):
+        try:
+            deliver(mail, host, current_port, user, password)
+            return
+        except smtplib.SMTPAuthenticationError:
+            raise  # wrong login: another port won't help
+        except (smtplib.SMTPException, OSError) as problem:
+            print(f'Port {current_port} failed: {type(problem).__name__}: {problem}')
+            if attempt == len(ports) - 1:
+                raise
+
+
+def deliver(mail, host, port, user, password):
     context = ssl.create_default_context()
-    if port == 465:
-        with smtplib.SMTP_SSL(host, port, context=context, timeout=10) as server:
-            server.login(user, password)
-            server.send_message(mail)
-    else:  # e.g. port 587
-        with smtplib.SMTP(host, port, timeout=10) as server:
+    step = 'connect'
+    try:
+        if port == 465:  # encrypted from the start
+            server = smtplib.SMTP_SSL(host, port, context=context, timeout=10)
+        else:            # e.g. 587: plain start, then switch to encrypted
+            server = smtplib.SMTP(host, port, timeout=10)
+            step = 'starttls'
+            server.ehlo()
             server.starttls(context=context)
+            server.ehlo()
+        with server:
+            step = 'login'
             server.login(user, password)
+            step = 'send'
             server.send_message(mail)
+    except Exception as problem:
+        # Adds the step to the error, e.g. "[login] ...", so the logs show where it broke.
+        problem.args = (f'[{step}] ' + ' '.join(map(str, problem.args)),)
+        raise
 
 
 class handler(BaseHTTPRequestHandler):
