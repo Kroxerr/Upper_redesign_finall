@@ -1,7 +1,10 @@
 FOTKY AKCÍ (sekce „Projekty, akce a příležitosti“)
 
 Jak vyměnit fotku:
-1. Připravte novou fotku na šířku, ideálně 1600 × 900 px (poměr 16:9), formát JPG, do cca 500 kB.
+1. Připravte novou fotku na šířku v poměru 16:9:
+   - velikost alespoň 1280 × 720 px,
+   - formát JPG,
+   - nejvýše 1 MB.
    Jiný poměr stran nevadí, fotka se ořízne na střed.
 2. Pojmenujte ji PŘESNĚ stejně jako tu, kterou nahrazuje (malá písmena, bez diakritiky), např. talent-fmk.jpg.
 3. Nahrajte ji do této složky a starou přepište.

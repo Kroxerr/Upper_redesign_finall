@@ -154,12 +154,10 @@ const contacts = [
         color: var(--color-red);
         margin-bottom: var(--space-s);
     }
+    /* Underlined all the time, so it's clear they're links (only the text, not the icon) */
     .contact-info a {
-        text-decoration: none;
-    }
-    .contact-info a:hover,
-    .contact-info a:focus-visible {
         text-decoration: underline;
+        text-underline-offset: 0.15em;
     }
     p svg, a svg {
         height: 24px;
