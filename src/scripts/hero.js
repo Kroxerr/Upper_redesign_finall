@@ -198,7 +198,7 @@ function setupHero() {
 
     // ---------- Logo in the navbar: hover scale + click to top ----------
     function setupLogoHover() {
-        if (!canHover || reduceMotion) return;
+        if (!canHover) return; // runs with reduced motion too (like the other logos)
         const logoSvg = logo.querySelector('svg');
         const hoverEase = CustomEase.create('logoHover', 'M0,0 C0.16,1 0.3,1 1,1');
 

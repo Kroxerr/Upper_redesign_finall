@@ -28,14 +28,14 @@ import { socialLinks } from '../data/socialLinks.js';
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Fakulta multimediálních komunikací Univerzity Tomáše Bati ve Zlíně"
-            data-hover="scale"
+            data-hover="scale keep"
         >
             <span class="navbar-logo-full"><FmkFullLogo /></span>
             <span class="navbar-logo-small"><FmkUrlLogo /></span>
         </a>
 
         {showHomeLogo && (
-            <a class="navbar-home" href={link()} aria-label="UPPER – hlavní stránka" data-hover="scale">
+            <a class="navbar-home" href={link()} aria-label="UPPER – hlavní stránka" data-hover="scale keep">
                 <UpperLogo aria-hidden="true" />
             </a>
         )}
@@ -46,7 +46,7 @@ import { socialLinks } from '../data/socialLinks.js';
             type="button"
             aria-expanded="false"
             aria-controls="menu"
-            data-hover="text scale button"
+            data-hover="text scale keep"
         >
             <span class="navbar-menu-label" data-hover-label>Menu</span>
             <MenuIcon aria-hidden="true" />
@@ -72,7 +72,7 @@ import { socialLinks } from '../data/socialLinks.js';
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.label}
-                    data-hover="text scale button"
+                    data-hover="text scale keep"
                 >
                     <link.Icon aria-hidden="true" />
                 </a>
@@ -243,8 +243,9 @@ import { socialLinks } from '../data/socialLinks.js';
 
     if (navbar && button && menu) {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const duration = reduceMotion ? 0 : 0.6;
-        const closeDuration = reduceMotion ? 0 : 0.4;
+        const duration = 0.6;      // menu sliding up (and the navbar turning white)
+        const closeDuration = 0.4; // menu sliding down
+        const fadeDuration = 0.3;  // reduced motion: the menu fades in/out instead of sliding
         let isOpen = false;
 
         gsap.set(menu, { yPercent: 100 });
@@ -260,14 +261,19 @@ import { socialLinks } from '../data/socialLinks.js';
         const openMenu = () => {
             isOpen = true;
             button.setAttribute('aria-expanded', 'true');
-            gsap.to(navbar, {color: 'var(--color-white)', duration, ease: 'power3.out', overwrite: true});
+            gsap.to(navbar, {color: 'var(--color-white)', duration: reduceMotion ? fadeDuration : duration, ease: 'power3.out', overwrite: true});
             background.forEach((element) => element.setAttribute('inert', ''));
             const smoother = ScrollSmoother.get();
                 if (smoother) {smoother.paused(true);}
                 else {document.documentElement.style.overflow = 'hidden';}
 
             gsap.set(menu, { visibility: 'visible' });
-            gsap.to(menu, { yPercent: 0, duration, ease: 'power3.out', overwrite: true });
+            if (reduceMotion) {
+                gsap.set(menu, { yPercent: 0 });
+                gsap.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: fadeDuration, ease: 'power1.out', overwrite: true });
+            } else {
+                gsap.to(menu, { yPercent: 0, duration, ease: 'power3.out', overwrite: true });
+            }
 
             if (reduceMotion) {
                 iconAnimation.progress(1);
@@ -279,7 +285,7 @@ import { socialLinks } from '../data/socialLinks.js';
         const closeMenu = () => {
             isOpen = false;
             button.setAttribute('aria-expanded', 'false');
-            gsap.to(navbar, {color: 'var(--color-red)', duration: closeDuration, ease: 'power3.in', overwrite: true});
+            gsap.to(navbar, {color: 'var(--color-red)', duration: reduceMotion ? fadeDuration : closeDuration, ease: 'power3.in', overwrite: true});
             background.forEach((element) => element.removeAttribute('inert'));
             // While the hero intro plays, scrolling stays locked (scripts/hero.js unlocks it).
             const introPlaying = document.documentElement.hasAttribute('data-intro');
@@ -287,13 +293,23 @@ import { socialLinks } from '../data/socialLinks.js';
                 if (smoother) {if (!introPlaying) smoother.paused(false);}
                 else {document.documentElement.style.overflow = '';}
 
-            gsap.to(menu, {
-                yPercent: 100,
-                duration: closeDuration,
-                ease: 'power3.in',
-                overwrite: true,
-                onComplete: () => gsap.set(menu, { visibility: 'hidden' }),
-            });
+            if (reduceMotion) {
+                gsap.to(menu, {
+                    opacity: 0,
+                    duration: fadeDuration,
+                    ease: 'power1.in',
+                    overwrite: true,
+                    onComplete: () => gsap.set(menu, { visibility: 'hidden' }),
+                });
+            } else {
+                gsap.to(menu, {
+                    yPercent: 100,
+                    duration: closeDuration,
+                    ease: 'power3.in',
+                    overwrite: true,
+                    onComplete: () => gsap.set(menu, { visibility: 'hidden' }),
+                });
+            }
 
             if (reduceMotion) {
                 iconAnimation.progress(0);

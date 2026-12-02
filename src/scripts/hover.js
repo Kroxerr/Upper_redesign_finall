@@ -45,11 +45,11 @@ const initialized = new WeakSet();
 function setupElement(element) {
     let effects = element.dataset.hover.split(' ');
 
-    // Reduced motion: only buttons (data-hover="… button") keep their hover scale.
-    // No text roll, no dimming, and cards (events, calendar) don't scale.
+    // Reduced motion: no text roll. Dimming (only opacity) stays.
+    // Scale stays only where data-hover has "keep" (buttons, logos, calendar rows), so event cards don't scale.
     if (reduceMotion) {
-        if (!effects.includes('button') || !effects.includes('scale')) return;
-        effects = ['scale'];
+        effects = effects.filter((effect) => effect === 'dim' || (effect === 'scale' && effects.includes('keep')));
+        if (effects.length === 0) return;
     }
 
     const label = effects.includes('text') ? element.querySelector('[data-hover-label]') : null;
@@ -116,7 +116,7 @@ export function initHover(root = document) {
     });
 
     root.querySelectorAll('[data-hover-group]').forEach((group) => {
-        if (reduceMotion || initialized.has(group)) return; // no dimming with reduced motion
+        if (initialized.has(group)) return;
         initialized.add(group);
         setupGroup(group);
     });
