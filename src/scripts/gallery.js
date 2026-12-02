@@ -132,12 +132,10 @@ if (stage && section && items.length) {
         {
             phone: '(width < 1024px)', // tablet and phone
             desktop: '(width >= 1024px)',
-            reduceMotion: '(prefers-reduced-motion: reduce)',
         },
+        // Runs with reduced motion too: the photos only move as fast as you scroll.
         (context) => {
-            const { phone, reduceMotion } = context.conditions;
-            if (reduceMotion) return;
-
+            const { phone } = context.conditions;
             createGallery(phone ? settings.phone : settings.desktop);
         }
     );

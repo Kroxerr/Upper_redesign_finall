@@ -28,7 +28,8 @@ function headingStartScale() {
     return bigSize / smallSize;
 }
 
-if (cards.length && stack && heading && !reduceMotion) {
+// Runs with reduced motion too: the cards only move as fast as you scroll.
+if (cards.length && stack && heading) {
     // matchMedia runs the right version for the screen size, and cleans up
     // the other one by itself when the window crosses 1024px.
     gsap.matchMedia().add(

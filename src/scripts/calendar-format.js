@@ -2,26 +2,27 @@ const weekday = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short' });
 const monthName = new Intl.DateTimeFormat('cs-CZ', { month: 'long' });
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const month = (date) => capitalize(monthName.format(date));
 
 function parseDate(text) {
     const match = text.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/);
     if (!match) return null;
 
-    const [, year, month, day] = match;
+    const [, year, monthNumber, day] = match;
 
     return {
-        date: new Date(Number(year), Number(month) - 1, day ? Number(day) : 1),
+        date: new Date(Number(year), Number(monthNumber) - 1, day ? Number(day) : 1),
         announced: Boolean(day),
     };
 }
 
 function dayName(event) {
-    if (!event.announced) return 'Bude oznámeno';
+    if (!event.announced) return event.hideTbd ? '' : 'Bude oznámeno';
 
     const first = capitalize(weekday.format(event.date));
     if (!event.endDate) return first;
 
-    return `${first}—${capitalize(weekday.format(event.endDate))}`;
+    return `${first}–${capitalize(weekday.format(event.endDate))}`;
 }
 
 function dayNumber(event) {
@@ -33,10 +34,32 @@ function dayNumber(event) {
     if (!end) return `${start.getDate()}.`;
 
     if (start.getMonth() === end.getMonth()) {
-        return `${start.getDate()}.—${end.getDate()}.`;
+        return `${start.getDate()}.–${end.getDate()}.`;
     }
 
-    return `${start.getDate()}. ${start.getMonth() + 1}.—${end.getDate()}. ${end.getMonth() + 1}.`;
+    // Crosses into another month: show the full dates, e.g. 29. 11.–1. 12.
+    return `${start.getDate()}. ${start.getMonth() + 1}.–${end.getDate()}. ${end.getMonth() + 1}.`;
+}
+
+// Which month category the event belongs to.
+function category(event) {
+    const start = event.date;
+    const end = event.endDate;
+    const startKey = `${start.getFullYear()}-${start.getMonth()}`;
+
+    // Only months given, spanning several months → e.g. "Září–Prosinec 2026"
+    const spansMonths = !event.announced && end
+        && (end.getFullYear() !== start.getFullYear() || end.getMonth() !== start.getMonth());
+
+    if (!spansMonths) {
+        return { key: startKey, label: `${month(start)} ${start.getFullYear()}` };
+    }
+
+    const label = start.getFullYear() === end.getFullYear()
+        ? `${month(start)}–${month(end)} ${end.getFullYear()}`
+        : `${month(start)} ${start.getFullYear()}–${month(end)} ${end.getFullYear()}`;
+
+    return { key: `${startKey}_${end.getFullYear()}-${end.getMonth()}`, label };
 }
 
 export function groupByMonth(events) {
@@ -61,19 +84,15 @@ export function groupByMonth(events) {
     const months = [];
 
     for (const event of upcoming) {
-        const key = `${event.date.getFullYear()}-${event.date.getMonth()}`;
-        let month = months.find((item) => item.key === key);
+        const { key, label } = category(event);
+        let group = months.find((item) => item.key === key);
 
-        if (!month) {
-            month = {
-                key,
-                label: `${capitalize(monthName.format(event.date))} ${event.date.getFullYear()}`,
-                events: [],
-            };
-            months.push(month);
+        if (!group) {
+            group = { key, label, events: [] };
+            months.push(group);
         }
 
-        month.events.push({
+        group.events.push({
             ...event,
             dayName: dayName(event),
             dayNumber: dayNumber(event),
