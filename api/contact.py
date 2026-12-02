@@ -107,6 +107,13 @@ def deliver(mail, host, port, user, password):
             server.starttls(context=context)
             server.ehlo()
         with server:
+            # Diagnostics (no password here): who answered and which login methods it offers.
+            try:
+                server.ehlo_or_helo_if_needed()
+                print(f'Port {port} server: {server.ehlo_resp[:60]!r} | auth: {server.esmtp_features.get("auth", "")}')
+                print(f'Login as: {user[:3]}…@{user.split("@")[-1]} ({len(user)} chars), password length: {len(password)}')
+            except Exception as problem:
+                print(f'Diagnostics failed: {type(problem).__name__}: {problem}')
             step = 'login'
             server.login(user, password)
             step = 'send'
