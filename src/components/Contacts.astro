@@ -9,7 +9,6 @@ import { Image } from 'astro:assets';
 import platformaPhoto from '../assets/images/contact/platforma.jpg';
 import spolupracePhoto from '../assets/images/contact/spoluprace.jpg';
 import robotaPhoto from '../assets/images/contact/robota.jpg';
-import { nbsp } from '../utils/nbsp';
 
 // "+420-606-777-236" -> "tel:+420606777236" (phones need the number without dashes)
 const phoneLink = (phone: string) => 'tel:' + phone.replace(/[^\d+]/g, '');

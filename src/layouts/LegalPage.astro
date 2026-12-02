@@ -2,7 +2,6 @@
 // Shared look for the simple text pages (cookies, accessibility).
 // Each page only writes its own text, this file adds the title, spacing and styles.
 import Layout from './Layout.astro';
-import { nbsp } from '../utils/nbsp';
 import { link } from '../utils/link';
 
 const { title, updated } = Astro.props;
@@ -12,7 +11,7 @@ const { title, updated } = Astro.props;
     <article class="legal">
         <header class="legal-header">
             <a class="legal-back" href={link()}>← Zpět na hlavní stránku</a>
-            <h1 class="section-headline legal-title">{nbsp(title)}</h1>
+            <h1 class="section-headline legal-title">{title}</h1>
             {updated && <p class="legal-updated">Poslední aktualizace: {updated}</p>}
         </header>
 

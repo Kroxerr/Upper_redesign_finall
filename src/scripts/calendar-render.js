@@ -1,5 +1,6 @@
 import { loadEvents } from './calendar-data.js';
 import { groupByMonth } from './calendar-format.js';
+import { nbsp } from '../utils/nbsp.js';
 import { initHover } from './hover.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -11,8 +12,8 @@ function createEvent(template, event) {
 
     fragment.querySelector('.date-name').textContent = event.dayName;
     fragment.querySelector('.date-number').textContent = event.dayNumber;
-    fragment.querySelector('.event-name').textContent = event.name;
-    fragment.querySelector('.event-location').textContent = event.place;
+    fragment.querySelector('.event-name').textContent = nbsp(event.name);
+    fragment.querySelector('.event-location').textContent = nbsp(event.place);
 
     if (isSafeLink(event.url)) {
         link.href = event.url;

@@ -1,5 +1,4 @@
 ---
-import { nbsp } from '../utils/nbsp';
 import { logoShapes } from '../data/logoShapes.js';
 
 const title = 'Jsme platforma pro rozvoj kulturních a kreativních odvětví';
@@ -79,7 +78,7 @@ words.forEach((word, i) => {
     <div class="hero-content">
     <h1 class="hero-title">
         <!-- Screen readers read this normal copy... -->
-        <span class="visually-hidden">{nbsp(title)}</span>
+        <span class="visually-hidden">{title}</span>
         <!-- ...and everyone else sees the letters, each in its own mask. -->
         <span class="hero-title-letters" aria-hidden="true">
             {wordGroups.map((group, i) => (

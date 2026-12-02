@@ -1,7 +1,6 @@
 ---
 import { testimonials } from '../data/testimonials.js';
 import BracketsLabel from "./BracketsLabel.astro";
-import { nbsp } from '../utils/nbsp';
 ---
 
 <section class="testimonials" id="testimonials" aria-labelledby="testimonials-heading">
@@ -39,9 +38,9 @@ import { nbsp } from '../utils/nbsp';
     >
         {testimonials.map((testimonial) => (
             <li class="testimonial-item">
-                <p class="testimonial-category"><BracketsLabel>{nbsp(testimonial.category)}</BracketsLabel></p>
+                <p class="testimonial-category"><BracketsLabel>{testimonial.category}</BracketsLabel></p>
                 <h3 class="testimonial-name">{testimonial.name}</h3>
-                <p class="testimonial-review">{nbsp(testimonial.review)}</p>
+                <p class="testimonial-review">{testimonial.review}</p>
             </li>
         ))}
     </ul>

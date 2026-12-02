@@ -1,6 +1,5 @@
 ---
 import ExternalLink from '../assets/icons/arrow-external-link.svg'
-import { nbsp } from '../utils/nbsp';
 import { link } from '../utils/link';
 
 import { events } from "../data/events";
@@ -31,7 +30,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
                 />
                 <h3 class="event-heading">{event.name}</h3>
                 {event.description && (
-                    <p class="event-description">{nbsp(event.description)}</p>
+                    <p class="event-description">{event.description}</p>
                 )}
                 {event.url && (
                     <a class="event-button" href={event.url} target="_blank" rel="noopener noreferrer">
