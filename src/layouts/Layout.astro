@@ -15,7 +15,7 @@ const { title, isHome = false } = Astro.props;
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href={link('favicon.svg')} />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="preconnect" href="https://docs.google.com" />
 		<title>{title}</title>
 		<!-- Runs right away, before anything is drawn:
@@ -48,10 +48,12 @@ const { title, isHome = false } = Astro.props;
 		</script>
 	</head>
 	<body>
+		<!-- First thing for keyboard / screen reader users: jump past the navbar. Visible only when focused. -->
+		<a class="skip-link" href="#main">Přeskočit na obsah</a>
 		<Navbar showHomeLogo={!isHome} />
 		<div id="smooth-wrapper">
 			<div id="smooth-content">
-				<main>
+				<main id="main" tabindex="-1">
 					<slot />
 				</main>
 				<Footer />

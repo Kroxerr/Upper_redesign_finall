@@ -1,12 +1,12 @@
-import TalentFMK from '/public/events/talent-fmk.jpg';
-import IdeathonUTB from '/public/events/ideathon.jpg';
-import GameJam from '/public/events/gamejam.jpg';
-import MeetAndGreet from '/public/events/meet-and-greet.jpg';
-import Bonfire from '/public/events/bonfire.jpg';
-import Creathon from '/public/events/creathon.jpg';
-import FMKDesignSelect from '/public/events/fmk-design-select.jpg';
-import KKO from '/public/events/kko.jpg';
-import SnidaneUTB from '/public/events/snidane-utb.jpg';
+import TalentFMK from '../assets/images/events/talent-fmk.jpg';
+import IdeathonUTB from '../assets/images/events/ideathon.jpg';
+import GameJam from '../assets/images/events/gamejam.jpg';
+import MeetAndGreet from '../assets/images/events/meet-and-greet.jpg';
+import Bonfire from '../assets/images/events/bonfire.jpg';
+import Creathon from '../assets/images/events/creathon.jpg';
+import FMKDesignSelect from '../assets/images/events/fmk-design-select.jpg';
+import KKO from '../assets/images/events/kko.jpg';
+import SnidaneUTB from '../assets/images/events/snidane-utb.jpg';
 
 // Events with a "url" get the button, the context cursor and the hover scale.
 // Events without one are shown as plain cards.

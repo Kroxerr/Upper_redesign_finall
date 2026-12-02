@@ -10,8 +10,11 @@ const photos = Object.entries(
 
 <!-- WebP: much faster for phones to unpack than AVIF.
      sizes "45vw" on phones: makes them pick the 800px version (the photos move, so no one notices). -->
-<section class="gallery" aria-hidden="true">
-    <div class="gallery-stage">
+<!-- Screen readers hear the heading and one sentence; the moving photos themselves are hidden from them. -->
+<section class="gallery" aria-labelledby="gallery-heading">
+    <h2 class="visually-hidden" id="gallery-heading">Fotogalerie</h2>
+    <p class="visually-hidden">Fotografie z akcí centra UPPER.</p>
+    <div class="gallery-stage" aria-hidden="true">
         {photos.map((photo) =>(
             <div class="gallery-item">
                 <Picture

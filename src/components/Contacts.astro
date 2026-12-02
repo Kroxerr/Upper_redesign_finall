@@ -70,10 +70,10 @@ const contacts = [
                     <p class="contact-role">{contact.contactRole}</p> 
                 </div>
                 <div class="contact-info">
-                    <p><Phone />{contact.contactPhone}</p>
-                    <p><Mail />{contact.contactMail}</p>
-                    <p><Pin />{contact.contactPin}</p>
-                    <a href={contact.url} target="_blank" rel="noopener noreferrer"><Globe />{contact.contactWeb}</a>
+                    <p><Phone aria-hidden="true" />{contact.contactPhone}</p>
+                    <p><Mail aria-hidden="true" />{contact.contactMail}</p>
+                    <p><Pin aria-hidden="true" />{contact.contactPin}</p>
+                    <a href={contact.url} target="_blank" rel="noopener noreferrer"><Globe aria-hidden="true" />{contact.contactWeb}</a>
                 </div>
             </li>
         ))}

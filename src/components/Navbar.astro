@@ -217,8 +217,14 @@ import { socialLinks } from '../data/socialLinks.js';
         .navbar-logo-full {
             display: none;
         }
+        /* Hidden on screen, but screen readers still read "Menu" */
         .navbar-menu-label {
-            display: none;
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
         .navbar-logo-small {
             display: flex;

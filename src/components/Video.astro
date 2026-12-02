@@ -29,6 +29,7 @@ import { link } from '../utils/link';
         iframe.allowFullscreen = true;
 
         frame.replaceChildren(iframe);
+        iframe.focus(); // the play button is gone, so keyboard focus moves to the player
     });
 </script>
 

@@ -76,7 +76,13 @@ function setupHero() {
 
     // position: fixed doesn't work inside the smooth scroll content,
     // so the logo moves out of it, straight into <body>.
-    document.body.append(logo);
+    // Placed right after the navbar, so it's also next in the keyboard (Tab) order.
+    const navbar = document.querySelector('.navbar');
+    if (navbar) {
+        navbar.after(logo);
+    } else {
+        document.body.append(logo);
+    }
 
     const placeLogo = () => gsap.set(logo, { top: logoTop() });
     gsap.set(logo, { xPercent: -50, opacity: 1 });
