@@ -43,7 +43,15 @@ function buildRoll(label) {
 const initialized = new WeakSet();
 
 function setupElement(element) {
-    const effects = element.dataset.hover.split(' ');
+    let effects = element.dataset.hover.split(' ');
+
+    // Reduced motion: only buttons (data-hover="… button") keep their hover scale.
+    // No text roll, no dimming, and cards (events, calendar) don't scale.
+    if (reduceMotion) {
+        if (!effects.includes('button') || !effects.includes('scale')) return;
+        effects = ['scale'];
+    }
+
     const label = effects.includes('text') ? element.querySelector('[data-hover-label]') : null;
     const roll = label ? buildRoll(label) : null;
     const scales = effects.includes('scale');
@@ -99,7 +107,7 @@ function setupGroup(group) {
 // Sets up every [data-hover] inside root that isn't set up yet.
 // Runs once for the whole page on load; call it again for elements added later.
 export function initHover(root = document) {
-    if (!canHover || reduceMotion) return;
+    if (!canHover) return;
 
     root.querySelectorAll('[data-hover]').forEach((element) => {
         if (initialized.has(element)) return;
@@ -108,7 +116,7 @@ export function initHover(root = document) {
     });
 
     root.querySelectorAll('[data-hover-group]').forEach((group) => {
-        if (initialized.has(group)) return;
+        if (reduceMotion || initialized.has(group)) return; // no dimming with reduced motion
         initialized.add(group);
         setupGroup(group);
     });
