@@ -11,6 +11,11 @@ import spolupracePhoto from '../assets/images/contact/spoluprace.jpg';
 import robotaPhoto from '../assets/images/contact/robota.jpg';
 import { nbsp } from '../utils/nbsp';
 
+// "+420-606-777-236" -> "tel:+420606777236" (phones need the number without dashes)
+const phoneLink = (phone: string) => 'tel:' + phone.replace(/[^\d+]/g, '');
+// Opens the address in Google Maps (on phones, in the maps app)
+const mapLink = (address: string) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
+
 const contacts = [
     {
     name: 'Platforma',
@@ -70,9 +75,11 @@ const contacts = [
                     <p class="contact-role">{contact.contactRole}</p> 
                 </div>
                 <div class="contact-info">
-                    <p><Phone aria-hidden="true" />{contact.contactPhone}</p>
-                    <p><Mail aria-hidden="true" />{contact.contactMail}</p>
-                    <p><Pin aria-hidden="true" />{contact.contactPin}</p>
+                    <a href={phoneLink(contact.contactPhone)}><Phone aria-hidden="true" />{contact.contactPhone}</a>
+                    <a href={`mailto:${contact.contactMail}`}><Mail aria-hidden="true" />{contact.contactMail}</a>
+                    <a href={mapLink(contact.contactPin)} target="_blank" rel="noopener noreferrer">
+                        <Pin aria-hidden="true" />{contact.contactPin}<span class="visually-hidden"> – otevřít v mapě</span>
+                    </a>
                     <a href={contact.url} target="_blank" rel="noopener noreferrer"><Globe aria-hidden="true" />{contact.contactWeb}</a>
                 </div>
             </li>
@@ -146,6 +153,13 @@ const contacts = [
     .contact-label {
         color: var(--color-red);
         margin-bottom: var(--space-s);
+    }
+    .contact-info a {
+        text-decoration: none;
+    }
+    .contact-info a:hover,
+    .contact-info a:focus-visible {
+        text-decoration: underline;
     }
     p svg, a svg {
         height: 24px;

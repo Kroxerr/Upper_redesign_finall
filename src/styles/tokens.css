@@ -5,7 +5,7 @@
     --color-white: #FFFFFF;
     --color-bg: #EDEDED;
     --color-darkgrey: #111111B3; /* 70% */
-    --color-grey: #11111194; /* 58% */
+    --color-grey: #11111199; /* 60% (58% was just under the contrast minimum) */
     --color-white-grey: #ffffff94; /* 58% */
     --color-white-lightgrey: #ffffff60; /* 40% */
     --color-lightgrey: #11111160; /* 40% */

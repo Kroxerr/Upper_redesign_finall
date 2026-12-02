@@ -1,0 +1,21 @@
+FOTKY AKCÍ (sekce „Projekty, akce a příležitosti“)
+
+Jak vyměnit fotku:
+1. Připravte novou fotku na šířku, ideálně 1600 × 900 px (poměr 16:9), formát JPG, do cca 500 kB.
+   Jiný poměr stran nevadí, fotka se ořízne na střed.
+2. Pojmenujte ji PŘESNĚ stejně jako tu, kterou nahrazuje (malá písmena, bez diakritiky), např. talent-fmk.jpg.
+3. Nahrajte ji do této složky a starou přepište.
+4. Hotovo. Na webu se změna projeví hned (v prohlížeči případně obnovte stránku Ctrl + F5).
+
+Která fotka patří ke které akci:
+talent-fmk.jpg ............ Talent FMK
+ideathon.jpg .............. Ideathon UTB
+creathon.jpg .............. Creathon
+gamejam.jpg ............... Game Jam
+meet-and-greet.jpg ........ Meet & greet
+bonfire.jpg ............... Bonfire@Zlín
+fmk-design-select.jpg ..... FMK Design Select
+snidane-utb.jpg ........... Snídaně na UTB
+kko.jpg ................... Základy podnikání v KKO
+
+Přidat novou akci nebo změnit texty nejde jen výměnou souboru – to musí upravit správce webu.

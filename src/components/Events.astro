@@ -1,8 +1,7 @@
 ---
-import { Image } from "astro:assets";
-
 import ExternalLink from '../assets/icons/arrow-external-link.svg'
 import { nbsp } from '../utils/nbsp';
+import { link } from '../utils/link';
 
 import { events } from "../data/events";
 
@@ -19,10 +18,16 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
                 data-hover={event.url ? 'scale' : undefined}
                 data-cursor={event.url ? domain(event.url) : undefined}
             >
-                <Image
+                <!-- A plain file from the events folder (not resized by Astro),
+                     so the client can swap it on the server without a rebuild. -->
+                <img
                     class="event-photo"
-                    src={event.photo}
+                    src={link(`events/${event.photo}`)}
                     alt=""
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
                 />
                 <h3 class="event-heading">{event.name}</h3>
                 {event.description && (
